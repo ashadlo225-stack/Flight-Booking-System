@@ -12,7 +12,9 @@ import com.flight.flight.repository.WeeklyFlightScheduleRepository;
 import com.flight.flight.service.WeeklyScheduleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -47,8 +49,10 @@ public class FlightDataLoader {
                                             AircraftRepository aircraftRepository,
                                             MealOptionRepository mealOptionRepository,
                                             WeeklyFlightScheduleRepository scheduleRepository,
-                                            WeeklyScheduleService weeklyScheduleService) {
+                                            WeeklyScheduleService weeklyScheduleService,
+                                            ObjectProvider<DiscoveryClient> discoveryClient) {
         return args -> {
+            awaitDownstreamServices(discoveryClient.getIfAvailable());
             seedAircraft(aircraftRepository);
             seedMeals(aircraftRepository, mealOptionRepository);
             seedBaseFlights(aircraftRepository, flightRepository);
@@ -56,6 +60,57 @@ public class FlightDataLoader {
             seedSpecificDateFlights(aircraftRepository, flightRepository);
             seedOperationalFlights(aircraftRepository, flightRepository);
         };
+    }
+
+    // ---------------------------------------------------------------------
+    // Startup ordering
+    // ---------------------------------------------------------------------
+
+    /** Services that must be registered before flights are created: each new flight publishes a
+     *  fare (fare-service), an index entry (search-service) and seats (seat-service). */
+    private static final List<String> DOWNSTREAM_SERVICES = List.of("FARE-SERVICE", "SEARCH-SERVICE", "SEAT-SERVICE");
+    private static final long DOWNSTREAM_WAIT_MILLIS = 180_000L;
+    private static final long DOWNSTREAM_POLL_MILLIS = 3_000L;
+
+    /**
+     * On a brand-new install every service starts at once. Seeding before fare/search/seat
+     * service are reachable would create hundreds of flights with no fare and no search entry,
+     * so wait (bounded) until they have registered with Eureka, then seed.
+     */
+    private void awaitDownstreamServices(DiscoveryClient discovery) {
+        if (discovery == null) {
+            return;
+        }
+        long deadline = System.currentTimeMillis() + DOWNSTREAM_WAIT_MILLIS;
+        List<String> missing = missingServices(discovery);
+        while (!missing.isEmpty() && System.currentTimeMillis() < deadline) {
+            logger.info("Waiting for {} to register before seeding flights...", missing);
+            try {
+                Thread.sleep(DOWNSTREAM_POLL_MILLIS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            missing = missingServices(discovery);
+        }
+        if (missing.isEmpty()) {
+            logger.info("Fare, search and seat services are available - seeding flights.");
+        } else {
+            logger.warn("Seeding without {} (not registered after {}s); run the fare backfill later.",
+                    missing, DOWNSTREAM_WAIT_MILLIS / 1000);
+        }
+    }
+
+    private List<String> missingServices(DiscoveryClient discovery) {
+        return DOWNSTREAM_SERVICES.stream()
+                .filter(id -> {
+                    try {
+                        return discovery.getInstances(id).isEmpty();
+                    } catch (Exception e) {
+                        return true;
+                    }
+                })
+                .toList();
     }
 
     // ---------------------------------------------------------------------

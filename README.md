@@ -378,3 +378,24 @@ flowchart LR
 ## 👤 Author
 
 [ashadlo225-stack](https://github.com/ashadlo225-stack)
+
+
+## Quick start (run it yourself)
+
+Requirements: Java 17, Node 20+, Docker Desktop.
+
+```powershell
+git clone https://github.com/ashadlo225-stack/Flight-Booking-System.git
+cd Flight-Booking-System
+
+Copy-Item .env.example .env      # local dev defaults, edit if you like
+docker compose up -d             # MySQL + RabbitMQ
+.\start-all.ps1                  # builds the jars and starts all 14 services in order
+cd frontend; npm install; npm start   # http://localhost:4200
+```
+
+- Gateway: http://localhost:8080, Eureka: http://localhost:8761
+- Seeded admin login: `admin@example.com` / `Admin@12345` (from `.env`)
+- First start seeds the flight catalogue, which takes a few minutes. Logs are in `logs/`; stop everything with `.\stop-all.ps1`.
+- Emails are optional: set `MAIL_USERNAME` / `MAIL_PASSWORD` in `.env` (Gmail app password) to enable them.
+- Tests: `.\mvnw.cmd verify` (302 backend) and `cd frontend; npx ng test --watch=false --browsers=ChromeHeadless` (35 frontend).
