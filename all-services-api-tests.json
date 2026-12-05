@@ -1,0 +1,874 @@
+{
+  "title": "Flight Booking System - Complete End-to-End Positive API Test Suite",
+  "description": "Comprehensive positive-only test cases covering all 10 microservices, Gateway, and 5 user roles in sequential execution order.",
+  "baseUrlGateway": "http://localhost:8080",
+  "serviceUrls": {
+    "authService": "http://localhost:8081",
+    "flightService": "http://localhost:8082",
+    "searchService": "http://localhost:8083",
+    "bookingService": "http://localhost:8084",
+    "fareService": "http://localhost:8085",
+    "seatService": "http://localhost:8086",
+    "paymentService": "http://localhost:8087",
+    "invoiceService": "http://localhost:8088",
+    "notificationService": "http://localhost:8089",
+    "checkinService": "http://localhost:8090"
+  },
+  "totalPositiveTests": 52,
+  "testFlow": [
+    {
+      "step": 1,
+      "service": "AUTH-SERVICE",
+      "name": "Public Customer Registration",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/register",
+      "gatewayUrl": "http://localhost:8080/api/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "fullName": "John Customer",
+        "email": "customer@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 201,
+      "description": "Registers a new customer. Role is automatically set to CUSTOMER."
+    },
+    {
+      "step": 2,
+      "service": "AUTH-SERVICE",
+      "name": "Customer Login",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/login",
+      "gatewayUrl": "http://localhost:8080/api/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "customer@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Logs in customer and returns JWT access token with role CUSTOMER."
+    },
+    {
+      "step": 3,
+      "service": "AUTH-SERVICE",
+      "name": "Get Authenticated Customer Profile",
+      "method": "GET",
+      "directUrl": "http://localhost:8081/api/auth/me",
+      "gatewayUrl": "http://localhost:8080/api/auth/me",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Fetches current logged-in customer profile."
+    },
+    {
+      "step": 4,
+      "service": "AUTH-SERVICE",
+      "name": "Login Seeded Administrator",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/login",
+      "gatewayUrl": "http://localhost:8080/api/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "admin@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Logs in system administrator using startup seeded credentials."
+    },
+    {
+      "step": 5,
+      "service": "AUTH-SERVICE",
+      "name": "Admin Creates SUPPORT Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/users",
+      "gatewayUrl": "http://localhost:8080/api/auth/users",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "fullName": "Support Agent",
+        "email": "support@example.com",
+        "password": "Password123",
+        "role": "SUPPORT"
+      },
+      "expectedStatus": 201,
+      "description": "Administrator creates a customer support employee account."
+    },
+    {
+      "step": 6,
+      "service": "AUTH-SERVICE",
+      "name": "Admin Creates AIRPORT_ADMIN Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/users",
+      "gatewayUrl": "http://localhost:8080/api/auth/users",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "fullName": "Airport Operations Manager",
+        "email": "airport@example.com",
+        "password": "Password123",
+        "role": "AIRPORT_ADMIN"
+      },
+      "expectedStatus": 201,
+      "description": "Administrator creates an airport administrator account."
+    },
+    {
+      "step": 7,
+      "service": "AUTH-SERVICE",
+      "name": "Admin Creates AIRCRAFT_COMPANY_ADMIN Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/users",
+      "gatewayUrl": "http://localhost:8080/api/auth/users",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "fullName": "Airline Fleet Admin",
+        "email": "aircraft@example.com",
+        "password": "Password123",
+        "role": "AIRCRAFT_COMPANY_ADMIN"
+      },
+      "expectedStatus": 201,
+      "description": "Administrator creates an airline/aircraft company administrator account."
+    },
+    {
+      "step": 8,
+      "service": "AUTH-SERVICE",
+      "name": "Login SUPPORT Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/login",
+      "gatewayUrl": "http://localhost:8080/api/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "support@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Logs in SUPPORT staff and acquires support JWT token."
+    },
+    {
+      "step": 9,
+      "service": "AUTH-SERVICE",
+      "name": "Login AIRPORT_ADMIN Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/login",
+      "gatewayUrl": "http://localhost:8080/api/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "airport@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Logs in AIRPORT_ADMIN staff and acquires airport admin JWT token."
+    },
+    {
+      "step": 10,
+      "service": "AUTH-SERVICE",
+      "name": "Login AIRCRAFT_COMPANY_ADMIN Staff",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/login",
+      "gatewayUrl": "http://localhost:8080/api/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "aircraft@example.com",
+        "password": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Logs in AIRCRAFT_COMPANY_ADMIN staff and acquires aircraft admin JWT token."
+    },
+    {
+      "step": 11,
+      "service": "AUTH-SERVICE",
+      "name": "Admin Lists All Users",
+      "method": "GET",
+      "directUrl": "http://localhost:8081/api/auth/users",
+      "gatewayUrl": "http://localhost:8080/api/auth/users",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Administrator retrieves the list of all registered users across all 5 roles."
+    },
+    {
+      "step": 12,
+      "service": "AUTH-SERVICE",
+      "name": "Admin Updates User Status (Activate/Deactivate)",
+      "method": "PUT",
+      "directUrl": "http://localhost:8081/api/auth/users/1/status",
+      "gatewayUrl": "http://localhost:8080/api/auth/users/1/status",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "enabled": true
+      },
+      "expectedStatus": 200,
+      "description": "Administrator updates the account activation status of a user."
+    },
+    {
+      "step": 13,
+      "service": "AUTH-SERVICE",
+      "name": "Validate JWT Token",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/validate-token",
+      "gatewayUrl": "http://localhost:8080/api/auth/validate-token",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Validates JWT signature and inspects decoded claims."
+    },
+    {
+      "step": 14,
+      "service": "AUTH-SERVICE",
+      "name": "Customer Changes Password",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/change-password",
+      "gatewayUrl": "http://localhost:8080/api/auth/change-password",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "oldPassword": "Password123",
+        "newPassword": "Password123"
+      },
+      "expectedStatus": 200,
+      "description": "Authenticated customer updates their account password."
+    },
+    {
+      "step": 15,
+      "service": "FLIGHT-SERVICE",
+      "name": "Admin Creates New Flight",
+      "method": "POST",
+      "directUrl": "http://localhost:8082/api/flights",
+      "gatewayUrl": "http://localhost:8080/api/flights",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "flightNumber": "AI101",
+        "airline": "Air India",
+        "origin": "DEL",
+        "destination": "BOM",
+        "departureTime": "2026-10-15T08:00:00",
+        "arrivalTime": "2026-10-15T10:15:00",
+        "totalSeats": 180,
+        "status": "SCHEDULED"
+      },
+      "expectedStatus": 201,
+      "description": "Creates a new scheduled flight schedule."
+    },
+    {
+      "step": 16,
+      "service": "FLIGHT-SERVICE",
+      "name": "Get All Flights",
+      "method": "GET",
+      "directUrl": "http://localhost:8082/api/flights",
+      "gatewayUrl": "http://localhost:8080/api/flights",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves list of all scheduled flights."
+    },
+    {
+      "step": 17,
+      "service": "FLIGHT-SERVICE",
+      "name": "Get Flight by ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8082/api/flights/1",
+      "gatewayUrl": "http://localhost:8080/api/flights/1",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves specific flight details by ID."
+    },
+    {
+      "step": 18,
+      "service": "FLIGHT-SERVICE",
+      "name": "Get Flights by Route",
+      "method": "GET",
+      "directUrl": "http://localhost:8082/api/flights/route?origin=DEL&destination=BOM",
+      "gatewayUrl": "http://localhost:8080/api/flights/route?origin=DEL&destination=BOM",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Searches flights matching source (DEL) and destination (BOM) airports."
+    },
+    {
+      "step": 19,
+      "service": "FLIGHT-SERVICE",
+      "name": "Update Flight Schedule",
+      "method": "PUT",
+      "directUrl": "http://localhost:8082/api/flights/1",
+      "gatewayUrl": "http://localhost:8080/api/flights/1",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "flightNumber": "AI101",
+        "airline": "Air India",
+        "origin": "DEL",
+        "destination": "BOM",
+        "departureTime": "2026-10-15T08:30:00",
+        "arrivalTime": "2026-10-15T10:45:00",
+        "totalSeats": 180,
+        "status": "SCHEDULED"
+      },
+      "expectedStatus": 200,
+      "description": "Updates flight timing or aircraft configuration."
+    },
+    {
+      "step": 20,
+      "service": "SEARCH-SERVICE",
+      "name": "Search Available Flights Catalog",
+      "method": "GET",
+      "directUrl": "http://localhost:8083/api/search?origin=DEL&destination=BOM&date=2026-10-15",
+      "gatewayUrl": "http://localhost:8080/api/search?origin=DEL&destination=BOM&date=2026-10-15",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Fast catalog search for flights by route and travel date."
+    },
+    {
+      "step": 21,
+      "service": "FARE-SERVICE",
+      "name": "Create Fare for Flight",
+      "method": "POST",
+      "directUrl": "http://localhost:8085/api/fares",
+      "gatewayUrl": "http://localhost:8080/api/fares",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "flightId": 1,
+        "flightNumber": "AI101",
+        "cabinClass": "ECONOMY",
+        "baseFare": 4500.0,
+        "tax": 810.0,
+        "discount": 310.0
+      },
+      "expectedStatus": 201,
+      "description": "Sets pricing rules for flight (baseFare + tax - discount = totalFare)."
+    },
+    {
+      "step": 22,
+      "service": "FARE-SERVICE",
+      "name": "Get Fare by Flight ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8085/api/fares/flight/1",
+      "gatewayUrl": "http://localhost:8080/api/fares/flight/1",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves fare rule details for flight 1."
+    },
+    {
+      "step": 23,
+      "service": "FARE-SERVICE",
+      "name": "Calculate Total Fare",
+      "method": "GET",
+      "directUrl": "http://localhost:8085/api/fares/calculate?flightId=1&cabinClass=ECONOMY",
+      "gatewayUrl": "http://localhost:8080/api/fares/calculate?flightId=1&cabinClass=ECONOMY",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Calculates final calculated fare amount (5000.0)."
+    },
+    {
+      "step": 24,
+      "service": "SEAT-SERVICE",
+      "name": "Batch Initialize Seats for Flight",
+      "method": "POST",
+      "directUrl": "http://localhost:8086/api/seats/batch",
+      "gatewayUrl": "http://localhost:8080/api/seats/batch",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "flightId": 1,
+        "seatNumbers": [
+          "1A", "1B", "1C", "1D",
+          "2A", "2B", "2C", "2D",
+          "3A", "3B", "3C", "3D",
+          "4A", "4B", "4C", "4D",
+          "5A", "5B", "5C", "5D"
+        ],
+        "seatClass": "ECONOMY"
+      },
+      "expectedStatus": 201,
+      "description": "Initializes 20 available seats (1A to 5D) for flight 1."
+    },
+    {
+      "step": 25,
+      "service": "SEAT-SERVICE",
+      "name": "Get Available Seats for Flight",
+      "method": "GET",
+      "directUrl": "http://localhost:8086/api/seats/flight/1/available",
+      "gatewayUrl": "http://localhost:8080/api/seats/flight/1/available",
+      "headers": {},
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves list of unreserved seats on flight 1."
+    },
+    {
+      "step": 26,
+      "service": "SEAT-SERVICE",
+      "name": "Customer Holds Seat (Temporary Hold)",
+      "method": "POST",
+      "directUrl": "http://localhost:8086/api/seats/hold",
+      "gatewayUrl": "http://localhost:8080/api/seats/hold",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "flightId": 1,
+        "seatNumber": "1A",
+        "userId": 1
+      },
+      "expectedStatus": 200,
+      "description": "Holds seat 1A temporarily during booking checkout."
+    },
+    {
+      "step": 27,
+      "service": "BOOKING-SERVICE",
+      "name": "Create Flight Booking (PENDING)",
+      "method": "POST",
+      "directUrl": "http://localhost:8084/api/bookings",
+      "gatewayUrl": "http://localhost:8080/api/bookings",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "userId": 1,
+        "flightId": 1,
+        "flightNumber": "AI101",
+        "passengerName": "John Customer",
+        "passengerEmail": "customer@example.com",
+        "seatNumber": "1A",
+        "cabinClass": "ECONOMY"
+      },
+      "expectedStatus": 201,
+      "description": "Creates initial booking record with status PENDING."
+    },
+    {
+      "step": 28,
+      "service": "BOOKING-SERVICE",
+      "name": "Get Booking by ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8084/api/bookings/1",
+      "gatewayUrl": "http://localhost:8080/api/bookings/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves booking details by booking ID."
+    },
+    {
+      "step": 29,
+      "service": "BOOKING-SERVICE",
+      "name": "Get Bookings for Customer",
+      "method": "GET",
+      "directUrl": "http://localhost:8084/api/bookings/user/1",
+      "gatewayUrl": "http://localhost:8080/api/bookings/user/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Lists all flight bookings made by user ID 1."
+    },
+    {
+      "step": 30,
+      "service": "PAYMENT-SERVICE",
+      "name": "Initiate Simulated Payment",
+      "method": "POST",
+      "directUrl": "http://localhost:8087/api/payments",
+      "gatewayUrl": "http://localhost:8080/api/payments",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "bookingId": 1,
+        "bookingReference": "BK1001",
+        "userId": 1,
+        "amount": 5000.0,
+        "paymentMethod": "CREDIT_CARD"
+      },
+      "expectedStatus": 201,
+      "description": "Initiates payment transaction record."
+    },
+    {
+      "step": 31,
+      "service": "PAYMENT-SERVICE",
+      "name": "Process Payment (Mark SUCCESS)",
+      "method": "POST",
+      "directUrl": "http://localhost:8087/api/payments/1/process?status=SUCCESS",
+      "gatewayUrl": "http://localhost:8080/api/payments/1/process?status=SUCCESS",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Processes simulated payment success and publishes payment.successful event."
+    },
+    {
+      "step": 32,
+      "service": "PAYMENT-SERVICE",
+      "name": "Get Payment by ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8087/api/payments/1",
+      "gatewayUrl": "http://localhost:8080/api/payments/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves payment receipt details."
+    },
+    {
+      "step": 33,
+      "service": "BOOKING-SERVICE",
+      "name": "Confirm Booking (Status -> CONFIRMED)",
+      "method": "POST",
+      "directUrl": "http://localhost:8084/api/bookings/1/confirm",
+      "gatewayUrl": "http://localhost:8080/api/bookings/1/confirm",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Transitions booking status to CONFIRMED."
+    },
+    {
+      "step": 34,
+      "service": "INVOICE-SERVICE",
+      "name": "Generate Invoice for Booking",
+      "method": "POST",
+      "directUrl": "http://localhost:8088/api/invoices",
+      "gatewayUrl": "http://localhost:8080/api/invoices",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "bookingId": 1,
+        "bookingReference": "BK1001",
+        "paymentId": 1,
+        "passengerName": "John Customer",
+        "passengerEmail": "customer@example.com",
+        "amount": 5000.0
+      },
+      "expectedStatus": 201,
+      "description": "Generates formal tax invoice and receipt."
+    },
+    {
+      "step": 35,
+      "service": "INVOICE-SERVICE",
+      "name": "Get Invoice by Booking ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8088/api/invoices/booking/1",
+      "gatewayUrl": "http://localhost:8080/api/invoices/booking/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves generated invoice record for booking 1."
+    },
+    {
+      "step": 36,
+      "service": "NOTIFICATION-SERVICE",
+      "name": "Send Email Notification",
+      "method": "POST",
+      "directUrl": "http://localhost:8089/api/notifications/email",
+      "gatewayUrl": "http://localhost:8080/api/notifications/email",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "userId": 1,
+        "recipientEmail": "customer@example.com",
+        "subject": "Flight Booking Confirmed",
+        "message": "Your booking BK1001 for flight AI101 is CONFIRMED.",
+        "bookingReference": "BK1001"
+      },
+      "expectedStatus": 200,
+      "description": "Dispatches simulated email confirmation to customer."
+    },
+    {
+      "step": 37,
+      "service": "NOTIFICATION-SERVICE",
+      "name": "Send SMS Notification",
+      "method": "POST",
+      "directUrl": "http://localhost:8089/api/notifications/sms",
+      "gatewayUrl": "http://localhost:8080/api/notifications/sms",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "userId": 1,
+        "phoneNumber": "+919876543210",
+        "message": "AI101 DEL->BOM confirmed. Seat: 12A.",
+        "bookingReference": "BK1001"
+      },
+      "expectedStatus": 200,
+      "description": "Dispatches simulated SMS notification to passenger phone."
+    },
+    {
+      "step": 38,
+      "service": "NOTIFICATION-SERVICE",
+      "name": "Get Notifications by User ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8089/api/notifications/user/1",
+      "gatewayUrl": "http://localhost:8080/api/notifications/user/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves notification logs history for customer 1."
+    },
+    {
+      "step": 39,
+      "service": "CHECKIN-SERVICE",
+      "name": "Customer Check-in Eligibility Check",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins/eligibility?bookingId=BK1001&passengerId=P1001&flightId=FL1001",
+      "gatewayUrl": "http://localhost:8080/api/checkins/eligibility?bookingId=BK1001&passengerId=P1001&flightId=FL1001",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Validates booking status (CONFIRMED), payment (SUCCESS), passenger ownership, and check-in window."
+    },
+    {
+      "step": 40,
+      "service": "CHECKIN-SERVICE",
+      "name": "Perform Passenger Check-in",
+      "method": "POST",
+      "directUrl": "http://localhost:8090/api/checkins",
+      "gatewayUrl": "http://localhost:8080/api/checkins",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "bookingId": "BK1001",
+        "passengerId": "P1001",
+        "flightId": "FL1001",
+        "seatNumber": "12A",
+        "baggageCount": 1,
+        "baggageWeight": 18.5
+      },
+      "expectedStatus": 201,
+      "description": "Completes check-in, marks status CHECKED_IN, and issues boarding pass BP-1001."
+    },
+    {
+      "step": 41,
+      "service": "CHECKIN-SERVICE",
+      "name": "Get Check-in Record by ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins/1",
+      "gatewayUrl": "http://localhost:8080/api/checkins/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves check-in record details."
+    },
+    {
+      "step": 42,
+      "service": "CHECKIN-SERVICE",
+      "name": "Get Check-in Record by Booking ID",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins/booking/BK1001",
+      "gatewayUrl": "http://localhost:8080/api/checkins/booking/BK1001",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves check-in record associated with booking reference BK1001."
+    },
+    {
+      "step": 43,
+      "service": "CHECKIN-SERVICE",
+      "name": "Passenger Changes Seat",
+      "method": "PUT",
+      "directUrl": "http://localhost:8090/api/checkins/1/seat",
+      "gatewayUrl": "http://localhost:8080/api/checkins/1/seat",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "seatNumber": "14C"
+      },
+      "expectedStatus": 200,
+      "description": "Changes passenger assigned seat from 12A to 14C."
+    },
+    {
+      "step": 44,
+      "service": "CHECKIN-SERVICE",
+      "name": "Passenger Updates Baggage Information",
+      "method": "PUT",
+      "directUrl": "http://localhost:8090/api/checkins/1/baggage",
+      "gatewayUrl": "http://localhost:8080/api/checkins/1/baggage",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "baggageCount": 2,
+        "baggageWeight": 25.0
+      },
+      "expectedStatus": 200,
+      "description": "Updates baggage quantity and total check-in weight."
+    },
+    {
+      "step": 45,
+      "service": "CHECKIN-SERVICE",
+      "name": "Retrieve Generated Boarding Pass JSON",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins/1/boarding-pass",
+      "gatewayUrl": "http://localhost:8080/api/checkins/1/boarding-pass",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Retrieves electronic boarding pass containing boardingPassId, flightId, seatNumber, and status."
+    },
+    {
+      "step": 46,
+      "service": "CHECKIN-SERVICE",
+      "name": "Staff SUPPORT Lists All Check-in Records",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins",
+      "gatewayUrl": "http://localhost:8080/api/checkins",
+      "headers": {
+        "Authorization": "Bearer {{SUPPORT_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Support staff views master list of all passenger check-in records."
+    },
+    {
+      "step": 47,
+      "service": "CHECKIN-SERVICE",
+      "name": "AIRPORT_ADMIN Views Flight Check-in Manifest",
+      "method": "GET",
+      "directUrl": "http://localhost:8090/api/checkins/flight/FL1001",
+      "gatewayUrl": "http://localhost:8080/api/checkins/flight/FL1001",
+      "headers": {
+        "Authorization": "Bearer {{AIRPORT_ADMIN_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Airport administrator inspects passenger manifest for flight FL1001."
+    },
+    {
+      "step": 48,
+      "service": "CHECKIN-SERVICE",
+      "name": "Cancel Check-in",
+      "method": "DELETE",
+      "directUrl": "http://localhost:8090/api/checkins/1",
+      "gatewayUrl": "http://localhost:8080/api/checkins/1",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Cancels passenger check-in and transitions status to CANCELLED."
+    },
+    {
+      "step": 49,
+      "service": "BOOKING-SERVICE",
+      "name": "Cancel Flight Booking",
+      "method": "POST",
+      "directUrl": "http://localhost:8084/api/bookings/1/cancel",
+      "gatewayUrl": "http://localhost:8080/api/bookings/1/cancel",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Cancels booking and triggers seat release and refund events."
+    },
+    {
+      "step": 50,
+      "service": "PAYMENT-SERVICE",
+      "name": "Refund Payment",
+      "method": "POST",
+      "directUrl": "http://localhost:8087/api/payments/1/refund",
+      "gatewayUrl": "http://localhost:8080/api/payments/1/refund",
+      "headers": {
+        "Authorization": "Bearer {{ADMIN_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Processes refund for payment 1 and sets status to REFUNDED."
+    },
+    {
+      "step": 51,
+      "service": "AUTH-SERVICE",
+      "name": "Refresh Expired Access Token",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/refresh-token",
+      "gatewayUrl": "http://localhost:8080/api/auth/refresh-token",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Refreshes user authentication token and generates new JWT."
+    },
+    {
+      "step": 52,
+      "service": "AUTH-SERVICE",
+      "name": "User Logout",
+      "method": "POST",
+      "directUrl": "http://localhost:8081/api/auth/logout",
+      "gatewayUrl": "http://localhost:8080/api/auth/logout",
+      "headers": {
+        "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+      },
+      "body": null,
+      "expectedStatus": 200,
+      "description": "Logs out user session."
+    }
+  ]
+}

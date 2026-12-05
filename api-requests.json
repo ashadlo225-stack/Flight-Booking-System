@@ -1,0 +1,467 @@
+[
+  {
+    "requestName": "1.1 Public Customer Registration",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/register",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "fullName": "John Customer",
+      "email": "customer@example.com",
+      "password": "Password123"
+    },
+    "expectedResponse": {
+      "status": 201,
+      "description": "Customer registered successfully. Role is automatically set to CUSTOMER.",
+      "bodySnippet": {
+        "accessToken": "JWT_STRING",
+        "tokenType": "Bearer",
+        "email": "customer@example.com",
+        "role": "CUSTOMER"
+      }
+    }
+  },
+  {
+    "requestName": "1.2 Customer Login",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/login",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "email": "customer@example.com",
+      "password": "Password123"
+    },
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns JWT access token with role CUSTOMER and user metadata.",
+      "bodySnippet": {
+        "accessToken": "JWT_STRING",
+        "tokenType": "Bearer",
+        "email": "customer@example.com",
+        "role": "CUSTOMER"
+      }
+    }
+  },
+  {
+    "requestName": "1.3 Get Current User Profile (Customer)",
+    "httpMethod": "GET",
+    "url": "http://localhost:8081/api/auth/me",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns the authenticated customer's profile details.",
+      "bodySnippet": {
+        "email": "customer@example.com",
+        "role": "CUSTOMER",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "requestName": "2.1 Admin Login",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/login",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "email": "admin@example.com",
+      "password": "Password123"
+    },
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns ADMIN JWT token from seeded admin account.",
+      "bodySnippet": {
+        "accessToken": "JWT_STRING",
+        "role": "ADMIN"
+      }
+    }
+  },
+  {
+    "requestName": "2.2 Admin Creates SUPPORT Staff User",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/users",
+    "headers": {
+      "Authorization": "Bearer {{ADMIN_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "fullName": "Support User",
+      "email": "support@example.com",
+      "password": "Password123",
+      "role": "SUPPORT"
+    },
+    "expectedResponse": {
+      "status": 201,
+      "description": "Admin successfully creates a SUPPORT staff account.",
+      "bodySnippet": {
+        "email": "support@example.com",
+        "role": "SUPPORT",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "requestName": "2.3 Admin Creates AIRPORT_ADMIN Staff User",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/users",
+    "headers": {
+      "Authorization": "Bearer {{ADMIN_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "fullName": "Airport Admin User",
+      "email": "airport@example.com",
+      "password": "Password123",
+      "role": "AIRPORT_ADMIN"
+    },
+    "expectedResponse": {
+      "status": 201,
+      "description": "Admin successfully creates an AIRPORT_ADMIN staff account.",
+      "bodySnippet": {
+        "email": "airport@example.com",
+        "role": "AIRPORT_ADMIN",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "requestName": "2.4 Admin Creates AIRCRAFT_COMPANY_ADMIN Staff User",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/users",
+    "headers": {
+      "Authorization": "Bearer {{ADMIN_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "fullName": "Aircraft Company Admin User",
+      "email": "aircraft@example.com",
+      "password": "Password123",
+      "role": "AIRCRAFT_COMPANY_ADMIN"
+    },
+    "expectedResponse": {
+      "status": 201,
+      "description": "Admin successfully creates an AIRCRAFT_COMPANY_ADMIN staff account.",
+      "bodySnippet": {
+        "email": "aircraft@example.com",
+        "role": "AIRCRAFT_COMPANY_ADMIN",
+        "enabled": true
+      }
+    }
+  },
+  {
+    "requestName": "3.1 Negative Auth - CUSTOMER Attempts Staff Creation",
+    "httpMethod": "POST",
+    "url": "http://localhost:8081/api/auth/users",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "fullName": "Hacker",
+      "email": "hacker@example.com",
+      "password": "Password123",
+      "role": "ADMIN"
+    },
+    "expectedResponse": {
+      "status": 403,
+      "description": "Access Denied: Customer has no permission to create staff accounts.",
+      "bodySnippet": {
+        "status": 403,
+        "message": "Access Denied: You do not have permission to access this resource"
+      }
+    }
+  },
+  {
+    "requestName": "3.2 Negative Auth - SUPPORT Attempts Role Update",
+    "httpMethod": "PUT",
+    "url": "http://localhost:8081/api/auth/users/1/role",
+    "headers": {
+      "Authorization": "Bearer {{SUPPORT_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "role": "ADMIN"
+    },
+    "expectedResponse": {
+      "status": 403,
+      "description": "Access Denied: Support role cannot modify user roles.",
+      "bodySnippet": {
+        "status": 403,
+        "message": "Access Denied: You do not have permission to access this resource"
+      }
+    }
+  },
+  {
+    "requestName": "3.3 Negative Auth - Unauthenticated Protected Access",
+    "httpMethod": "GET",
+    "url": "http://localhost:8081/api/auth/me",
+    "headers": {},
+    "body": null,
+    "expectedResponse": {
+      "status": 401,
+      "description": "Unauthorized: Missing authentication credentials.",
+      "bodySnippet": {
+        "status": 401,
+        "message": "Unauthorized: Full authentication is required to access this resource"
+      }
+    }
+  },
+  {
+    "requestName": "4.1 Check-in Eligibility Check",
+    "httpMethod": "GET",
+    "url": "http://localhost:8090/api/checkins/eligibility?bookingId=BK1001&passengerId=P1001&flightId=FL1001",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns eligibility status for booking BK1001.",
+      "bodySnippet": {
+        "eligible": true,
+        "bookingId": "BK1001",
+        "passengerId": "P1001",
+        "flightId": "FL1001",
+        "message": "Passenger is eligible for check-in"
+      }
+    }
+  },
+  {
+    "requestName": "4.2 Customer Check-in",
+    "httpMethod": "POST",
+    "url": "http://localhost:8090/api/checkins",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "bookingId": "BK1001",
+      "passengerId": "P1001",
+      "flightId": "FL1001",
+      "seatNumber": "12A",
+      "baggageCount": 1,
+      "baggageWeight": 18.5
+    },
+    "expectedResponse": {
+      "status": 201,
+      "description": "Check-in created with status CHECKED_IN and generated boarding pass ID.",
+      "bodySnippet": {
+        "bookingId": "BK1001",
+        "passengerId": "P1001",
+        "flightId": "FL1001",
+        "seatNumber": "12A",
+        "status": "CHECKED_IN",
+        "boardingPassId": "BP-1001"
+      }
+    }
+  },
+  {
+    "requestName": "4.3 Get Check-in by ID",
+    "httpMethod": "GET",
+    "url": "http://localhost:8090/api/checkins/1",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns check-in record details for own booking.",
+      "bodySnippet": {
+        "id": 1,
+        "bookingId": "BK1001",
+        "status": "CHECKED_IN"
+      }
+    }
+  },
+  {
+    "requestName": "4.4 Change Seat",
+    "httpMethod": "PUT",
+    "url": "http://localhost:8090/api/checkins/1/seat",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "seatNumber": "14C"
+    },
+    "expectedResponse": {
+      "status": 200,
+      "description": "Seat number successfully updated to 14C.",
+      "bodySnippet": {
+        "id": 1,
+        "seatNumber": "14C"
+      }
+    }
+  },
+  {
+    "requestName": "4.5 Update Baggage",
+    "httpMethod": "PUT",
+    "url": "http://localhost:8090/api/checkins/1/baggage",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "baggageCount": 2,
+      "baggageWeight": 25.0
+    },
+    "expectedResponse": {
+      "status": 200,
+      "description": "Baggage count and weight successfully updated.",
+      "bodySnippet": {
+        "baggageCount": 2,
+        "baggageWeight": 25.0
+      }
+    }
+  },
+  {
+    "requestName": "4.6 Get Boarding Pass",
+    "httpMethod": "GET",
+    "url": "http://localhost:8090/api/checkins/1/boarding-pass",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Returns generated boarding pass JSON.",
+      "bodySnippet": {
+        "boardingPassId": "BP-1001",
+        "bookingId": "BK1001",
+        "passengerId": "P1001",
+        "flightId": "FL1001",
+        "seatNumber": "14C",
+        "status": "CHECKED_IN"
+      }
+    }
+  },
+  {
+    "requestName": "4.7 Staff Access - SUPPORT Lists Check-ins",
+    "httpMethod": "GET",
+    "url": "http://localhost:8090/api/checkins",
+    "headers": {
+      "Authorization": "Bearer {{SUPPORT_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Staff role lists check-in records.",
+      "bodySnippet": [
+        {
+          "bookingId": "BK1001",
+          "status": "CHECKED_IN"
+        }
+      ]
+    }
+  },
+  {
+    "requestName": "4.8 Cancel Check-in",
+    "httpMethod": "DELETE",
+    "url": "http://localhost:8090/api/checkins/1",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 200,
+      "description": "Check-in cancelled and status set to CANCELLED.",
+      "bodySnippet": {
+        "id": 1,
+        "status": "CANCELLED"
+      }
+    }
+  },
+  {
+    "requestName": "5.1 Negative Check-in - Non-existent Booking",
+    "httpMethod": "POST",
+    "url": "http://localhost:8090/api/checkins",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "bookingId": "BK_NON_EXISTENT",
+      "passengerId": "P1001",
+      "flightId": "FL1001",
+      "seatNumber": "12A",
+      "baggageCount": 1,
+      "baggageWeight": 15.0
+    },
+    "expectedResponse": {
+      "status": 404,
+      "description": "Resource not found for invalid booking ID.",
+      "bodySnippet": {
+        "status": 404,
+        "message": "Booking not found with ID: BK_NON_EXISTENT"
+      }
+    }
+  },
+  {
+    "requestName": "5.2 Negative Check-in - Flight Already Departed",
+    "httpMethod": "POST",
+    "url": "http://localhost:8090/api/checkins",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "bookingId": "BK_DEPARTED",
+      "passengerId": "P1001",
+      "flightId": "FL_DEPARTED",
+      "seatNumber": "15A",
+      "baggageCount": 1,
+      "baggageWeight": 15.0
+    },
+    "expectedResponse": {
+      "status": 400,
+      "description": "Cannot check in for departed flights.",
+      "bodySnippet": {
+        "status": 400,
+        "message": "Cannot check in: Flight FL_DEPARTED has already departed."
+      }
+    }
+  },
+  {
+    "requestName": "5.3 Negative Check-in - Cross-Customer Access Denied",
+    "httpMethod": "GET",
+    "url": "http://localhost:8090/api/checkins/2",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}"
+    },
+    "body": null,
+    "expectedResponse": {
+      "status": 403,
+      "description": "Customer A cannot view Customer B's check-in record.",
+      "bodySnippet": {
+        "status": 403,
+        "message": "Access Denied: You do not have permission to access another customer's check-in record"
+      }
+    }
+  },
+  {
+    "requestName": "5.4 Negative Check-in - Change Seat on CANCELLED Check-in",
+    "httpMethod": "PUT",
+    "url": "http://localhost:8090/api/checkins/1/seat",
+    "headers": {
+      "Authorization": "Bearer {{CUSTOMER_TOKEN}}",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "seatNumber": "16D"
+    },
+    "expectedResponse": {
+      "status": 400,
+      "description": "Cannot alter seat on a cancelled check-in.",
+      "bodySnippet": {
+        "status": 400,
+        "message": "Cannot change seat for a cancelled check-in"
+      }
+    }
+  }
+]

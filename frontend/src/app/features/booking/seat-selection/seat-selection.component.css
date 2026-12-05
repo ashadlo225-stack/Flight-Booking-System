@@ -1,0 +1,226 @@
+﻿.seat-node {
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+}
+.seat-node:hover:not(:disabled) {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+.seat-business {
+  border-color: #f59e0b;
+  background-color: #fffbeb;
+}
+
+/* --------------------------------------------------------- fuselage shell */
+.cabin-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+.cabin-fuselage {
+  position: relative;
+  max-width: 27rem;
+  min-width: 19rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.75rem 1.25rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 35%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  border-radius: 10rem 10rem 1.75rem 1.75rem;
+  box-shadow: inset 0 1px 0 #ffffff, 0 18px 35px -28px rgba(15, 23, 42, 0.55);
+}
+
+/* ------------------------------------------------------------------- nose */
+.cabin-nose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1.5rem;
+}
+.cabin-nose-shell {
+  width: 8.5rem;
+  height: 3.25rem;
+  border: 1px solid #cbd5e1;
+  border-bottom: none;
+  border-radius: 8rem 8rem 0 0;
+  background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.45rem;
+}
+.cabin-cockpit-windows {
+  display: flex;
+  gap: 0.35rem;
+}
+.cabin-cockpit-windows span {
+  width: 1.05rem;
+  height: 0.6rem;
+  border-radius: 0.35rem 0.35rem 0.2rem 0.2rem;
+  background: #1e3a8a;
+  opacity: 0.75;
+}
+.cabin-nose-label {
+  margin-top: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.cabin-axis-labels {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.25rem 0.5rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+/* --------------------------------------------------------- cabin sections */
+.cabin-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0.35rem;
+}
+.cabin-service-block {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+}
+.cabin-service-line {
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, #cbd5e1 0 6px, transparent 6px 12px);
+}
+.cabin-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.63rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.cabin-section-range {
+  margin-left: auto;
+  font-weight: 700;
+  opacity: 0.85;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cabin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem;
+  border-radius: 0.6rem;
+}
+.cabin-row-exit {
+  background: rgba(254, 249, 195, 0.6);
+  box-shadow: inset 3px 0 0 #facc15, inset -3px 0 0 #facc15;
+}
+.cabin-side {
+  display: flex;
+  gap: 0.3rem;
+}
+.cabin-aisle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 1.9rem;
+  line-height: 1;
+}
+.cabin-row-number {
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #94a3b8;
+}
+.cabin-exit-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #92400e;
+  background: #fde68a;
+  border: 1px solid #facc15;
+  border-radius: 0.3rem;
+  padding: 0 0.15rem;
+}
+.cabin-footnote {
+  margin-top: 0.4rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #a16207;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ seat button */
+.seat-btn {
+  position: relative;
+  width: 2.05rem;
+  height: 2.05rem;
+  flex: 0 0 auto;
+}
+.seat-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.seat-btn:disabled {
+  opacity: 0.75;
+}
+
+@media (min-width: 640px) {
+  .seat-btn {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+  .cabin-side {
+    gap: 0.4rem;
+  }
+}
+
+/* ------------------------------------------------------------------- tail */
+.cabin-tail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding-top: 1rem;
+}
+.cabin-tail-shell {
+  width: 5.5rem;
+  height: 1.6rem;
+  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-radius: 0 0 4rem 4rem;
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+.cabin-tail-label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}

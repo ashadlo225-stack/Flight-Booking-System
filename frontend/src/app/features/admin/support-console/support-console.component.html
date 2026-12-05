@@ -1,0 +1,520 @@
+<div class="p-8 max-w-7xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-teal-700 via-teal-800 to-emerald-800 rounded-3xl p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        Customer Support Console
+      </div>
+      <h1 class="text-3xl font-black">Passenger Support & Booking Desk</h1>
+      <p class="text-sm opacity-90 text-teal-100">
+        {{ activeTab === 'TICKETS' ? 'Review passenger tickets, reply to customers and drive each case to resolution.' : 'Review passenger bookings, verify ticket details, and assist customer inquiries.' }}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button *ngIf="canManageTickets"
+              (click)="switchTab('TICKETS')"
+              [class.bg-white]="activeTab === 'TICKETS'"
+              [class.text-teal-800]="activeTab === 'TICKETS'"
+              class="px-4 py-2 rounded-xl text-sm font-bold bg-white/15 text-white hover:bg-white/25 transition-colors">
+        <app-icon name="ticket"></app-icon> Tickets
+      </button>
+      <button *ngIf="canManageTickets"
+              (click)="switchTab('BOOKINGS')"
+              [class.bg-white]="activeTab === 'BOOKINGS'"
+              [class.text-teal-800]="activeTab === 'BOOKINGS'"
+              class="px-4 py-2 rounded-xl text-sm font-bold bg-white/15 text-white hover:bg-white/25 transition-colors">
+        <app-icon name="plane"></app-icon> Bookings
+      </button>
+
+      <button *ngIf="activeTab === 'TICKETS'" (click)="loadTickets(); loadDashboard()"
+              class="btn btn-secondary bg-white/20 text-white hover:bg-white/30 border-0 flex items-center gap-2 font-bold text-sm">
+        <span [class.animate-spin]="isLoadingTickets"><app-icon name="refresh-cw"></app-icon></span> Refresh Queue
+      </button>
+      <button *ngIf="activeTab === 'BOOKINGS'" (click)="loadData()"
+              class="btn btn-secondary bg-white/20 text-white hover:bg-white/30 border-0 flex items-center gap-2 font-bold text-sm">
+        <span [class.animate-spin]="isLoading"><app-icon name="refresh-cw"></app-icon></span> Refresh Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Access notice for staff roles without ticket management -->
+  <div *ngIf="!canManageTickets"
+       class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-sm font-semibold">
+    Your role can view passenger bookings only. Support ticket management requires the support or admin role.
+  </div>
+
+  <!-- =================================================================
+       TAB 1: SUPPORT TICKET MANAGEMENT CONSOLE
+       ================================================================= -->
+  <ng-container *ngIf="activeTab === 'TICKETS' && canManageTickets">
+
+    <!-- A. Ticket dashboard KPI cards (live database counts) -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <button (click)="ticketFilters.status = '*'; applyTicketFilters()"
+              class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-slate-300 transition-colors">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Total Tickets</p>
+        <p class="text-2xl font-black text-slate-900 mt-1">{{ dashboard?.total ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">{{ dashboard?.unassigned ?? 0 }} unassigned</p>
+      </button>
+
+      <button (click)="ticketFilters.status = 'OPEN'; applyTicketFilters()"
+              class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-blue-300 transition-colors">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-blue-500">Open</p>
+        <p class="text-2xl font-black text-blue-700 mt-1">{{ dashboard?.open ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">Awaiting first response</p>
+      </button>
+
+      <button (click)="ticketFilters.status = 'IN_PROGRESS'; applyTicketFilters()"
+              class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-indigo-300 transition-colors">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-indigo-500">In Progress</p>
+        <p class="text-2xl font-black text-indigo-700 mt-1">{{ dashboard?.inProgress ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">Being worked on</p>
+      </button>
+
+      <button (click)="ticketFilters.status = 'AWAITING_CUSTOMER'; applyTicketFilters()"
+              class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-amber-300 transition-colors">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-amber-600">Awaiting Customer</p>
+        <p class="text-2xl font-black text-amber-700 mt-1">{{ dashboard?.awaitingCustomer ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">Waiting on passenger</p>
+      </button>
+
+      <button (click)="ticketFilters.status = 'RESOLVED'; applyTicketFilters()"
+              class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-emerald-600">Resolved</p>
+        <p class="text-2xl font-black text-emerald-700 mt-1">{{ dashboard?.resolved ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">{{ dashboard?.closed ?? 0 }} closed</p>
+      </button>
+
+      <button (click)="ticketFilters.assignment = ticketFilters.assignment === 'MINE' ? 'ALL' : 'MINE'; applyTicketFilters()"
+              class="text-left rounded-2xl p-4 border shadow-sm transition-colors"
+              [ngClass]="ticketFilters.assignment === 'MINE' ? 'bg-teal-50 border-teal-300' : 'bg-white border-slate-200 hover:border-teal-300'">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide text-teal-600">Assigned To Me</p>
+        <p class="text-2xl font-black text-teal-800 mt-1">{{ dashboard?.assignedToMe ?? '—' }}</p>
+        <p class="text-[11px] text-slate-400 font-semibold">Click to filter</p>
+      </button>
+    </div>
+
+    <!-- B. Filters -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200 xl:col-span-2">
+          <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" [(ngModel)]="ticketFilters.search" (keyup.enter)="applyTicketFilters()"
+                 placeholder="Search ticket reference, subject, passenger, email or PNR..."
+                 class="w-full bg-transparent text-sm font-semibold text-slate-800 outline-none">
+          <button (click)="applyTicketFilters()" class="text-xs font-extrabold text-teal-700 hover:text-teal-900">SEARCH</button>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Status</span>
+          <select [(ngModel)]="ticketFilters.status" (ngModelChange)="applyTicketFilters()"
+                  class="bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <option value="*">All</option>
+            <option *ngFor="let s of statusOptions" [value]="s">{{ statusLabels[s] }}</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Priority</span>
+          <select [(ngModel)]="ticketFilters.priority" (ngModelChange)="applyTicketFilters()"
+                  class="bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <option value="*">All</option>
+            <option *ngFor="let p of priorityOptions" [value]="p">{{ p }}</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Category</span>
+          <select [(ngModel)]="ticketFilters.category" (ngModelChange)="applyTicketFilters()"
+                  class="bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <option value="*">All</option>
+            <option *ngFor="let c of categoryOptions" [value]="c">{{ categoryLabels[c] }}</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Assignment</span>
+          <select [(ngModel)]="ticketFilters.assignment" (ngModelChange)="applyTicketFilters()"
+                  class="bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <option value="ALL">Everyone</option>
+            <option value="MINE">Mine</option>
+            <option value="UNASSIGNED">Unassigned</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Sort</span>
+          <select [(ngModel)]="ticketFilters.sort" (ngModelChange)="applyTicketFilters()"
+                  class="bg-transparent text-sm font-bold text-slate-800 outline-none">
+            <option value="NEWEST">Newest first</option>
+            <option value="OLDEST">Oldest first</option>
+            <option value="UPDATED">Recently updated</option>
+            <option value="PRIORITY">Priority</option>
+          </select>
+        </label>
+
+        <button (click)="resetTicketFilters()"
+                class="rounded-xl px-4 py-3 text-sm font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+          Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Ticket list -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">Support Ticket Queue</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Every ticket raised by passengers, with live lifecycle status</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-500">
+            Rows:
+            <select [ngModel]="ticketFilters.size" (ngModelChange)="onTicketPageSizeChange($event)"
+                    class="page-size-select bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold text-slate-700">
+              <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }}</option>
+            </select>
+          </label>
+          <span class="text-xs font-bold text-slate-400">
+            Showing {{ showingFrom }}–{{ showingTo }} of {{ ticketsTotal }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="isLoadingTickets" class="p-12 text-center text-slate-400 font-semibold">
+        <span class="inline-block animate-spin text-2xl"><app-icon name="refresh-cw"></app-icon></span>
+        <p class="mt-2 text-sm">Loading support tickets…</p>
+      </div>
+
+      <div *ngIf="!isLoadingTickets && ticketsError" class="p-8 text-center">
+        <p class="text-sm font-bold text-red-600">{{ ticketsError }}</p>
+        <button (click)="loadTickets()" class="mt-3 px-4 py-2 rounded-xl bg-red-50 text-red-700 font-bold text-xs hover:bg-red-100">
+          Retry
+        </button>
+      </div>
+
+      <div *ngIf="!isLoadingTickets && !ticketsError" class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-extrabold border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-5">Ticket</th>
+              <th class="py-3 px-5">Customer</th>
+              <th class="py-3 px-5">Subject</th>
+              <th class="py-3 px-5">Category</th>
+              <th class="py-3 px-5">Booking</th>
+              <th class="py-3 px-5">Priority</th>
+              <th class="py-3 px-5">Status</th>
+              <th class="py-3 px-5">Agent</th>
+              <th class="py-3 px-5">Created</th>
+              <th class="py-3 px-5">Updated</th>
+              <th class="py-3 px-5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr *ngFor="let t of tickets" class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-4 px-5 font-mono font-bold text-blue-700 whitespace-nowrap">{{ t.ticketReference }}</td>
+              <td class="py-4 px-5">
+                <div class="font-bold text-slate-900">{{ t.customerName || ('User #' + t.customerId) }}</div>
+                <div class="text-xs text-slate-400">{{ t.customerEmail }}</div>
+              </td>
+              <td class="py-4 px-5">
+                <div class="font-semibold text-slate-800 max-w-[260px] truncate" [title]="t.subject">{{ t.subject }}</div>
+                <div class="text-[11px] text-slate-400">{{ t.messageCount }} message(s)</div>
+              </td>
+              <td class="py-4 px-5 text-slate-600 whitespace-nowrap">{{ categoryLabel(t.category) }}</td>
+              <td class="py-4 px-5 font-mono text-xs text-slate-600">{{ t.bookingReference || '—' }}</td>
+              <td class="py-4 px-5">
+                <span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold" [ngClass]="priorityBadgeClass(t.priority)">
+                  {{ t.priority }}
+                </span>
+              </td>
+              <td class="py-4 px-5">
+                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold whitespace-nowrap" [ngClass]="statusBadgeClass(t.status)">
+                  {{ statusLabel(t.status) }}
+                </span>
+              </td>
+              <td class="py-4 px-5 text-xs text-slate-500 whitespace-nowrap">
+                {{ t.assignedAgentName || 'Unassigned' }}
+              </td>
+              <td class="py-4 px-5 text-xs text-slate-500 whitespace-nowrap">{{ t.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>
+              <td class="py-4 px-5 text-xs text-slate-500 whitespace-nowrap">
+                {{ (t.updatedAt || t.createdAt) | date:'dd MMM yyyy, HH:mm' }}
+              </td>
+              <td class="py-4 px-5 text-right">
+                <button (click)="openTicket(t)"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-50 text-teal-800 hover:bg-teal-100 font-bold text-xs rounded-lg transition-colors border border-teal-200">
+                  Open
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="tickets.length === 0">
+              <td colspan="11" class="text-center py-12 text-slate-400 font-semibold">
+                No support tickets match the current filters.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!isLoadingTickets && !ticketsError && ticketsTotal > 0"
+           class="navbar-pagination p-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="page-range-info text-xs font-bold text-slate-500">
+          Page {{ (ticketFilters.page ?? 0) + 1 }} of {{ ticketsTotalPages }}
+        </div>
+        <div class="pagination-buttons flex items-center gap-1">
+          <button (click)="prevTicketPage()" [disabled]="(ticketFilters.page ?? 0) === 0"
+                  class="page-btn page-arrow-btn" title="Previous page">‹</button>
+          <button *ngFor="let p of pageNumbers" (click)="setTicketPage(p)"
+                  [class.page-active]="p === (ticketFilters.page ?? 0) + 1"
+                  class="page-btn page-num-btn">{{ p }}</button>
+          <button (click)="nextTicketPage()" [disabled]="(ticketFilters.page ?? 0) + 1 >= ticketsTotalPages"
+                  class="page-btn page-arrow-btn" title="Next page">›</button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- =================================================================
+       TAB 2: PASSENGER BOOKINGS LEDGER (preserved)
+       ================================================================= -->
+  <ng-container *ngIf="activeTab === 'BOOKINGS'">
+    <!-- Search & Stats Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="md:col-span-2 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" [(ngModel)]="searchTerm" (input)="applyFilter()" placeholder="Search by PNR Reference, Passenger Name or Email..."
+               class="w-full bg-transparent text-sm font-semibold text-slate-800 outline-none">
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-500">Confirmed Bookings</span>
+        <span class="text-xl font-black text-emerald-600 bg-emerald-50 px-3 py-0.5 rounded-full border border-emerald-200">
+          {{ confirmedCount }}
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-500">Total Bookings</span>
+        <span class="text-xl font-black text-slate-800">{{ allBookings.length }}</span>
+      </div>
+    </div>
+
+    <!-- PASSENGER RESERVATIONS TABLE -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">Passenger Reservations Ledger</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Comprehensive view of booked passenger itineraries and ticketing status</p>
+        </div>
+        <span class="text-xs font-bold text-slate-400">Showing {{ filteredBookings.length }} of {{ allBookings.length }}</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-extrabold border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-6">PNR Reference</th>
+              <th class="py-3 px-6">Passengers</th>
+              <th class="py-3 px-6">Amount</th>
+              <th class="py-3 px-6">Booking Status</th>
+              <th class="py-3 px-6">Payment</th>
+              <th class="py-3 px-6 text-right">Support Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr *ngFor="let b of filteredBookings" class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-4 px-6 font-mono font-bold text-blue-600">{{ b.bookingReference }}</td>
+              <td class="py-4 px-6">
+                <div class="font-bold text-slate-900">
+                  {{ b.passengers && b.passengers.length > 0 ? b.passengers[0].fullName + (b.passengers.length > 1 ? ' (+' + (b.passengers.length - 1) + ')' : '') : b.passengerName }}
+                </div>
+                <div class="text-xs text-slate-400">{{ b.passengerEmail }}</div>
+              </td>
+              <td class="py-4 px-6 font-black text-slate-900">{{ b.fareAmount | currencyFormatter }}</td>
+              <td class="py-4 px-6">
+                <span [appStatusBadge]="b.bookingStatus">{{ b.bookingStatus }}</span>
+              </td>
+              <td class="py-4 px-6">
+                <span [appStatusBadge]="b.paymentStatus">{{ b.paymentStatus }}</span>
+              </td>
+              <td class="py-4 px-6 text-right">
+                <a [routerLink]="['/tickets/boarding-pass', b.bookingReference]" class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs rounded-lg transition-colors border border-blue-200">
+                  <span><app-icon name="ticket"></app-icon> View E-Ticket</span>
+                </a>
+              </td>
+            </tr>
+            <tr *ngIf="filteredBookings.length === 0">
+              <td colspan="6" class="text-center py-12 text-slate-400 font-semibold">
+                No matching passenger bookings found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- ===================================================================
+     C/D. TICKET DETAIL DRAWER: description, history, reply, actions
+     =================================================================== -->
+<div *ngIf="selectedTicket" class="fixed inset-0 z-50 flex justify-end bg-slate-900/40" (click)="closeTicketDetail()">
+  <div class="w-full md:max-w-3xl h-full bg-white shadow-2xl flex flex-col" (click)="$event.stopPropagation()">
+
+    <!-- Drawer header -->
+    <div class="p-6 border-b border-slate-100 flex items-start justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-mono text-sm font-black text-blue-700">{{ selectedTicket.ticketReference }}</span>
+          <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold"
+                [ngClass]="statusBadgeClass(selectedTicket.status)">{{ statusLabel(selectedTicket.status) }}</span>
+          <span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold"
+                [ngClass]="priorityBadgeClass(selectedTicket.priority)">{{ selectedTicket.priority }}</span>
+          <span *ngIf="selectedTicket.reopenCount > 0" class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-700">
+            Reopened {{ selectedTicket.reopenCount }}×
+          </span>
+        </div>
+        <h3 class="text-lg font-black text-slate-900 mt-2">{{ selectedTicket.subject }}</h3>
+        <p class="text-xs text-slate-400 mt-1">
+          {{ categoryLabel(selectedTicket.category) }} · Created
+          {{ selectedTicket.createdAt | date:'dd MMM yyyy, HH:mm' }} ·
+          Updated {{ (selectedTicket.updatedAt || selectedTicket.createdAt) | date:'dd MMM yyyy, HH:mm' }}
+        </p>
+      </div>
+      <button (click)="closeTicketDetail()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">×</button>
+    </div>
+
+    <div *ngIf="isLoadingDetail" class="p-12 text-center text-slate-400 font-semibold">
+      <span class="inline-block animate-spin text-2xl"><app-icon name="refresh-cw"></app-icon></span>
+      <p class="mt-2 text-sm">Loading ticket conversation…</p>
+    </div>
+
+    <div *ngIf="!isLoadingDetail" class="flex-1 overflow-y-auto p-6 space-y-5">
+
+      <!-- Customer / booking details -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] font-extrabold uppercase text-slate-400">Customer</p>
+          <p class="text-sm font-bold text-slate-800 mt-1">{{ selectedTicket.customerName || ('User #' + selectedTicket.customerId) }}</p>
+          <p class="text-xs text-slate-500">{{ selectedTicket.customerEmail }}</p>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] font-extrabold uppercase text-slate-400">Related Booking</p>
+          <p class="text-sm font-bold text-slate-800 mt-1 font-mono">{{ selectedTicket.bookingReference || 'Not provided' }}</p>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] font-extrabold uppercase text-slate-400">Assigned Agent</p>
+          <p class="text-sm font-bold text-slate-800 mt-1">{{ selectedTicket.assignedAgentName || 'Unassigned' }}</p>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <p class="text-[11px] font-extrabold uppercase text-slate-400">Resolution Timestamps</p>
+          <p class="text-xs font-bold text-slate-700 mt-1">Resolved: {{ selectedTicket.resolvedAt ? (selectedTicket.resolvedAt | date:'dd MMM yyyy, HH:mm') : '—' }}</p>
+          <p class="text-xs font-bold text-slate-700">Closed: {{ selectedTicket.closedAt ? (selectedTicket.closedAt | date:'dd MMM yyyy, HH:mm') : '—' }}</p>
+        </div>
+      </div>
+
+      <!-- Original description -->
+      <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-100">
+        <p class="text-[11px] font-extrabold uppercase text-blue-500 mb-1">Passenger Description</p>
+        <p class="text-sm text-slate-800 whitespace-pre-line">{{ selectedTicket.description }}</p>
+      </div>
+
+      <!-- Actions: status transitions + assignment -->
+      <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+        <p class="text-[11px] font-extrabold uppercase text-slate-400">Ticket Actions</p>
+
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let s of selectedTicket.allowedTransitions"
+                  (click)="changeStatus(s)"
+                  [disabled]="isUpdatingStatus"
+                  class="px-3 py-2 rounded-xl text-xs font-extrabold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  [ngClass]="statusBadgeClass(s)">
+            <span *ngIf="isUpdatingStatus && pendingStatus === s" class="animate-spin inline-block"><app-icon name="refresh-cw"></app-icon></span>
+            <span *ngIf="!(isUpdatingStatus && pendingStatus === s)"><app-icon name="arrow-right"></app-icon></span>
+            Mark {{ statusLabel(s) }}
+          </button>
+          <span *ngIf="selectedTicket.allowedTransitions.length === 0"
+                class="text-xs font-bold text-slate-400">No further status changes are available for this ticket.</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <button (click)="assignToMe()" [disabled]="isAssigning"
+                  class="px-3 py-2 rounded-xl text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 disabled:opacity-50">
+            Assign to me
+          </button>
+          <button (click)="releaseTicket()" [disabled]="isAssigning || !selectedTicket.assignedAgentId"
+                  class="px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            Release to queue
+          </button>
+        </div>
+      </div>
+
+      <!-- Conversation history -->
+      <div class="space-y-3">
+        <p class="text-[11px] font-extrabold uppercase text-slate-400">Conversation History ({{ selectedTicket.messages?.length || 0 }})</p>
+
+        <div *ngIf="!selectedTicket.messages || selectedTicket.messages.length === 0"
+             class="text-sm text-slate-400 font-semibold bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          No messages on this ticket yet.
+        </div>
+
+        <div *ngFor="let msg of selectedTicket.messages"
+             class="rounded-2xl p-4 border"
+             [ngClass]="{
+               'bg-slate-50 border-slate-200': msg.authorRole === 'SYSTEM',
+               'bg-white border-blue-200': msg.authorRole === 'CUSTOMER',
+               'bg-teal-50/60 border-teal-200': msg.authorRole === 'SUPPORT' && !msg.internalNote,
+               'bg-amber-50 border-amber-300': msg.internalNote
+             }">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-800">{{ msg.authorName }}</span>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full"
+                    [ngClass]="{
+                      'bg-slate-200 text-slate-600': msg.authorRole === 'SYSTEM',
+                      'bg-blue-100 text-blue-700': msg.authorRole === 'CUSTOMER',
+                      'bg-teal-100 text-teal-800': msg.authorRole === 'SUPPORT'
+                    }">{{ msg.authorRole }}</span>
+              <span *ngIf="msg.internalNote"
+                    class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
+                Internal note · hidden from customer
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-semibold">{{ msg.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          </div>
+          <p class="text-sm text-slate-700 mt-2 whitespace-pre-line">{{ msg.body }}</p>
+        </div>
+      </div>
+
+      <!-- Reply composer -->
+      <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+        <p class="text-[11px] font-extrabold uppercase text-slate-400">Respond to Customer</p>
+        <textarea [(ngModel)]="agentReply" rows="4" maxlength="5000"
+                  placeholder="Type your reply to the passenger..."
+                  class="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-800 outline-none focus:border-teal-500 bg-white"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="flex items-center gap-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            <input type="checkbox" [(ngModel)]="isInternalNote" class="accent-amber-600">
+            Internal note (never shown to the customer)
+          </label>
+          <button (click)="sendReply()"
+                  [disabled]="isSendingReply || !agentReply.trim()"
+                  class="px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-extrabold hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            <span *ngIf="isSendingReply" class="animate-spin inline-block mr-1"><app-icon name="refresh-cw"></app-icon></span>
+            {{ isInternalNote ? 'Save Internal Note' : 'Send Reply' }}
+          </button>
+        </div>
+        <p *ngIf="selectedTicket.status === 'CLOSED'" class="text-[11px] font-bold text-slate-500">
+          This ticket is closed. Move it back to In Progress before replying to the customer.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

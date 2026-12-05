@@ -1,0 +1,445 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 p-6 md:p-10">
+  <div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Top Navigation Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+      <div>
+        <a routerLink="/flights/dashboard" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1.5 mb-2">
+          <span><app-icon name="arrow-left"></app-icon></span> Back to Flights
+        </a>
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Select Seats & Travel Classes</h1>
+        <p class="text-sm text-slate-500 mt-1">Configure up to 5 passengers with mixed cabin classes and real-time seat holds.</p>
+      </div>
+
+      <!-- Passenger Count Selector (1-5) -->
+      <div class="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 pl-2">Passengers:</span>
+        <div class="flex items-center gap-1">
+          <button *ngFor="let n of [1, 2, 3, 4, 5]" (click)="setPassengerCount(n)"
+                  [attr.aria-pressed]="passengerCount === n"
+                  [ngClass]="passengerCount === n ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                  class="w-9 h-9 rounded-xl font-black text-xs transition-all flex items-center justify-center">
+            {{ n }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Hold Countdown Banner (driven by the server expiry timestamp) -->
+    <div *ngIf="hasActiveHolds" role="status"
+         class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+         [ngClass]="isHoldExpiringSoon() ? 'bg-red-50 border-red-300 text-red-900 animate-pulse' : 'bg-amber-50 border-amber-200 text-amber-800'">
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <span class="text-lg"><app-icon name="timer"></app-icon></span>
+        <span>
+          {{ activeHolds.length }} seat{{ activeHolds.length > 1 ? 's' : '' }} reserved for you.
+          Your hold expires in {{ formattedTimer }} — please complete your details before then.
+        </span>
+      </div>
+      <div class="px-3.5 py-1.5 rounded-xl font-black text-sm tracking-wider border"
+           [ngClass]="isHoldExpiringSoon() ? 'bg-red-100 text-red-900 border-red-200' : 'bg-amber-100 text-amber-900 border-amber-200'">
+        <app-icon name="hourglass"></app-icon> {{ formattedTimer }} left
+      </div>
+    </div>
+
+    <!-- Expired Hold Notice -->
+    <div *ngIf="holdExpiredNotice" role="alert"
+         class="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <span class="text-lg"><app-icon name="hourglass"></app-icon></span>
+        <span>{{ holdExpiredNotice }}</span>
+      </div>
+      <button type="button" (click)="holdExpiredNotice = null"
+              class="px-3 py-1.5 rounded-xl border border-red-300 bg-white text-red-700 text-[11px] font-black uppercase tracking-wider hover:bg-red-100 transition-all">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- TRIP LEGS TABS BAR (ROUND TRIP & MULTI-CITY) -->
+    <div *ngIf="tripLegs.length > 1" class="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 font-black text-sm flex items-center justify-center">
+            <app-icon [name]="tripType === 'ROUND_TRIP' ? 'refresh-cw' : 'map'"></app-icon>
+          </span>
+          <div>
+            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">
+              {{ tripType === 'ROUND_TRIP' ? 'Round Trip Flight Legs' : 'Multi-City Flight Legs' }}
+            </h3>
+            <p class="text-xs text-slate-500">
+              Select seats for all {{ passengers.length }} passenger(s) on each flight leg. Seat holds are tracked per leg.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500">Current Step:</span>
+          <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-extrabold text-xs">
+            Leg {{ currentLegIndex + 1 }} of {{ tripLegs.length }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Leg Buttons Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
+        <button *ngFor="let leg of tripLegs; let lIdx = index"
+                type="button"
+                (click)="switchLeg(lIdx)"
+                [ngClass]="currentLegIndex === lIdx ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
+                class="p-4 rounded-2xl border text-left transition-all space-y-2 group">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <app-icon [name]="lIdx === 0 ? 'plane-takeoff' : (lIdx === tripLegs.length - 1 && tripType === 'ROUND_TRIP' ? 'plane-landing' : 'plane')"></app-icon>
+              <span>Leg {{ lIdx + 1 }}: {{ lIdx === 0 && tripType === 'ROUND_TRIP' ? 'Outbound' : (lIdx === 1 && tripType === 'ROUND_TRIP' ? 'Return' : 'Flight') }}</span>
+            </span>
+            <span *ngIf="isLegComplete(lIdx)" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[11px] border border-emerald-200 flex items-center gap-1">
+              <app-icon name="check"></app-icon> Seats Picked
+            </span>
+            <span *ngIf="!isLegComplete(lIdx)" class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 font-bold text-[11px] border border-amber-200">
+              Pending
+            </span>
+          </div>
+
+          <div class="text-sm font-black text-slate-900">
+            {{ leg.flight?.source || leg.flight?.origin || 'Origin' }} <app-icon name="arrow-right"></app-icon> {{ leg.flight?.destination || 'Destination' }}
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>{{ leg.flight?.flightNumber || 'FL-' + leg.flightId }}</span>
+            <span class="font-bold text-blue-600">{{ leg.flight?.basePrice ? (leg.flight?.basePrice | currencyFormatter) : '' }}</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- PASSENGER TABS BAR -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div *ngFor="let p of passengers; let idx = index" (click)="setActivePassenger(idx)"
+           [ngClass]="activePassengerIndex === idx ? 'border-blue-600 bg-blue-50/50 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'"
+           class="cursor-pointer rounded-2xl p-4 border transition-all space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-black text-slate-900">#{{ idx + 1 }} {{ p.fullName }}</span>
+            <span *ngIf="p.passengerType === 'ADULT'" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-700">Adult</span>
+            <span *ngIf="p.passengerType === 'CHILD'" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-700">Child</span>
+            <span *ngIf="p.passengerType === 'INFANT'" class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-100 text-purple-700">Infant</span>
+          </div>
+          <span *ngIf="p.selectedSeat" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[11px] border border-emerald-200">
+            {{ p.selectedSeat.seatNumber }}
+          </span>
+          <span *ngIf="!p.selectedSeat" class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 font-bold text-[10px] border border-amber-200">
+            No Seat
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>{{ p.travelClass }}</span>
+          <span class="font-bold text-blue-600">{{ p.fareAmount | currencyFormatter }}</span>
+        </div>
+
+        <div *ngIf="holdTimerForPassenger(idx) as timer" class="flex items-center justify-between text-[10px] font-black text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+          <span><app-icon name="hourglass"></app-icon> Hold expires in</span>
+          <span>{{ timer }}</span>
+        </div>
+
+        <div *ngIf="tripLegs.length > 1" class="flex flex-wrap gap-1 pt-1.5 border-t border-slate-100 text-[10px]">
+          <span *ngFor="let l of tripLegs; let lIdx = index"
+                class="px-1.5 py-0.5 rounded font-bold"
+                [ngClass]="l.seats[idx] ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-slate-100 border border-slate-200 text-slate-400'">
+            L{{ lIdx + 1 }}: {{ l.seats[idx]?.seatNumber || '—' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE PASSENGER CLASS & SEAT CONTROL -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200 font-black flex items-center justify-center">
+          #{{ activePassengerIndex + 1 }}
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Currently Selecting Seat For:</div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-black text-slate-900">{{ currentPassenger.fullName }}</span>
+            <span *ngIf="currentPassenger.passengerType === 'ADULT'" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Adult (12+ yrs)</span>
+            <span *ngIf="currentPassenger.passengerType === 'CHILD'" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Child (2–11 yrs)</span>
+            <span *ngIf="currentPassenger.passengerType === 'INFANT'" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">Infant (< 2 yrs)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cabin Class</label>
+          <select [(ngModel)]="currentPassenger.travelClass" (ngModelChange)="onClassChange(currentPassenger)"
+                  aria-label="Cabin class for the selected passenger"
+                  class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-blue-600 focus:outline-none focus:border-blue-500 focus:bg-white">
+            <option value="BUSINESS">Business Class</option>
+            <option value="PREMIUM_ECONOMY">Premium Economy</option>
+            <option value="ECONOMY">Economy Class</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Assigned Seat</label>
+          <div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-900">
+            {{ currentPassenger.selectedSeat?.seatNumber || 'Click Seat Below' }}
+          </div>
+        </div>
+
+        <div *ngIf="currentPassenger.selectedSeat && holdTimerForPassenger(activePassengerIndex) as timer">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Hold Expires</label>
+          <div class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-800"><app-icon name="hourglass"></app-icon> {{ timer }}</div>
+        </div>
+
+        <div *ngIf="currentPassenger.selectedSeat && seatPriceInfo(currentPassenger.selectedSeat) as priceInfo">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cabin Fare</label>
+          <div class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-black text-indigo-800">
+            {{ priceInfo.label }} • {{ priceInfo.amount | currencyFormatter }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID: SEAT MAP & SIDEBAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- FUSELAGE SEAT MAP (8 COLS) -->
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-xs space-y-6">
+
+        <!-- Cabin Legend -->
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-white border-2 border-slate-300"></div>
+            <span>Available</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-emerald-600 border border-emerald-500"></div>
+            <span class="font-bold text-emerald-700"><app-icon name="check"></app-icon> Selected by you</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-amber-100 border border-amber-300"></div>
+            <span>Held by another passenger</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-slate-200 border border-slate-300"></div>
+            <span>Booked / occupied</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-purple-50 border-2 border-purple-300"></div>
+            <span class="font-bold text-purple-900"><app-icon name="crown"></app-icon> Business</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-4 h-4 rounded-lg bg-indigo-50 border-2 border-indigo-300"></div>
+            <span class="font-bold text-indigo-900"><app-icon name="sparkles"></app-icon> Premium Economy</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="cabin-exit-badge">EXIT</span>
+            <span>Exit row / extra legroom</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 text-center -mt-2">
+          Expired holds are released automatically and become selectable again as soon as the server confirms availability.
+          Premium cabins are charged at the SkyWings cabin fare shown on each seat.
+        </p>
+
+        <!-- AIRCRAFT CABIN -->
+        <div class="cabin-scroll">
+          <div class="cabin-fuselage" role="group" aria-label="Aircraft seat map">
+
+            <!-- NOSE / COCKPIT -->
+            <div class="cabin-nose">
+              <div class="cabin-nose-shell">
+                <div class="cabin-cockpit-windows"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <p class="cabin-nose-label"><app-icon name="plane"></app-icon> Flight Deck</p>
+              <div class="cabin-axis-labels">
+                <span><app-icon name="chevron-left"></app-icon> Port side {{ leftColumns.join('·') }}</span>
+                <span>aisle</span>
+                <span>{{ rightColumns.join('·') }} Starboard <app-icon name="chevron-right"></app-icon></span>
+              </div>
+            </div>
+
+            <!-- CABIN SECTIONS -->
+            <ng-container *ngFor="let section of cabinSections; let sIdx = index">
+              <!-- Cabin divider with galley / lavatory blocks -->
+              <div class="cabin-divider">
+                <span class="cabin-service-block" title="Lavatory"><app-icon name="toilet"></app-icon></span>
+                <span class="cabin-service-line"></span>
+                <span class="cabin-service-block" title="Galley"><app-icon name="utensils"></app-icon></span>
+              </div>
+
+              <div class="cabin-section">
+                <div class="cabin-section-header border" [ngClass]="section.headerClass">
+                  <app-icon [name]="section.icon"></app-icon>
+                  <span>{{ section.label }} • {{ section.rows.length }} rows</span>
+                  <span class="cabin-section-range">Rows {{ section.rows[0] }}–{{ section.rows[section.rows.length - 1] }}</span>
+                </div>
+
+                <div class="cabin-row" *ngFor="let r of section.rows" [class.cabin-row-exit]="isExitRow(r)">
+                  <!-- Left seat block -->
+                  <div class="cabin-side">
+                    <ng-container *ngFor="let col of leftColumnsForRow(r)">
+                      <ng-container *ngTemplateOutlet="seatButton; context: { row: r, col: col }"></ng-container>
+                    </ng-container>
+                  </div>
+
+                  <!-- Centre aisle with the row number -->
+                  <div class="cabin-aisle">
+                    <span class="cabin-row-number">{{ r }}</span>
+                    <span *ngIf="isExitRow(r)" class="cabin-exit-badge" title="Exit row - extra legroom">EXIT</span>
+                  </div>
+
+                  <!-- Right seat block -->
+                  <div class="cabin-side">
+                    <ng-container *ngFor="let col of rightColumnsForRow(r)">
+                      <ng-container *ngTemplateOutlet="seatButton; context: { row: r, col: col }"></ng-container>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <p *ngIf="isExitRow(section.rows[0])" class="cabin-footnote">
+                  <app-icon name="arrow-up"></app-icon> Exit row at row {{ section.rows[0] }}: extra legroom, seats may not recline.
+                </p>
+              </div>
+            </ng-container>
+
+            <!-- TAIL / REAR CABIN -->
+            <div class="cabin-tail">
+              <div class="cabin-service-block" title="Rear galley"><app-icon name="utensils"></app-icon></div>
+              <div class="cabin-tail-shell"></div>
+              <p class="cabin-tail-label">Rear Cabin • Tail Section</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEAT BUTTON TEMPLATE -->
+        <ng-template #seatButton let-row="row" let-col="col">
+          <ng-container *ngIf="getSeat(row, col) as seat; else emptySpace">
+            <button type="button" (click)="selectSeat(seat)"
+                    [disabled]="(seat.status !== 'AVAILABLE' && !isSeatSelectedByAnyPassenger(seat)) || isHolding"
+                    [attr.aria-label]="seatAriaLabel(seat)"
+                    [attr.aria-pressed]="isSeatSelectedByAnyPassenger(seat) ? 'true' : 'false'"
+                    [attr.title]="seatAriaLabel(seat)"
+                    [ngClass]="{
+                      'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/30 ring-2 ring-emerald-400': isSeatSelectedByAnyPassenger(seat),
+                      'bg-amber-100 border-amber-300 text-amber-800 cursor-not-allowed': seat.status === 'HELD' && !isSeatSelectedByAnyPassenger(seat),
+                      'bg-slate-200 border-slate-300 text-slate-400 cursor-not-allowed': seat.status === 'BOOKED' || seat.status === 'OCCUPIED' || seat.status === 'CHECKED_IN',
+                      'bg-purple-50 text-purple-900 border-2 border-purple-300 hover:border-purple-600 hover:bg-purple-100 shadow-xs': seat.status === 'AVAILABLE' && !isSeatSelectedByAnyPassenger(seat) && seat.seatClass === 'BUSINESS',
+                      'bg-indigo-50 text-indigo-900 border-2 border-indigo-300 hover:border-indigo-600 hover:bg-indigo-100 shadow-xs': seat.status === 'AVAILABLE' && !isSeatSelectedByAnyPassenger(seat) && seat.seatClass === 'PREMIUM_ECONOMY',
+                      'bg-white text-slate-800 border-2 border-slate-300 hover:border-blue-500 hover:bg-blue-50 shadow-xs': seat.status === 'AVAILABLE' && !isSeatSelectedByAnyPassenger(seat) && seat.seatClass !== 'BUSINESS' && seat.seatClass !== 'PREMIUM_ECONOMY'
+                    }"
+                    class="seat-btn rounded-xl border text-xs font-black flex items-center justify-center transition-all transform active:scale-95 disabled:cursor-not-allowed">
+              <span *ngIf="!isSeatSelectedByAnyPassenger(seat)">{{ seat.seatNumber }}</span>
+              <span *ngIf="isSeatSelectedByAnyPassenger(seat)" class="text-[10px]">#{{ getPassengerIndexForSeat(seat) + 1 }}</span>
+            </button>
+          </ng-container>
+          <ng-template #emptySpace>
+            <div class="seat-btn"></div>
+          </ng-template>
+        </ng-template>
+
+      </div>
+
+      <!-- RIGHT SIDEBAR: PASSENGERS SUMMARY & PROCEED BAR -->
+      <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-xs space-y-6 sticky top-8">
+
+        <h3 class="text-base font-black text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-4">
+          <span><app-icon name="users"></app-icon></span> Passenger Seat Allocation
+        </h3>
+
+        <!-- Individual Passenger Cards -->
+        <div class="space-y-3">
+          <div *ngFor="let p of passengers; let idx = index"
+               class="p-4 rounded-2xl border transition-all"
+               [ngClass]="activePassengerIndex === idx ? 'border-blue-600 bg-blue-50/40' : 'border-slate-200 bg-slate-50/60'">
+
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-900">Passenger {{ idx + 1 }}: {{ p.fullName }}</span>
+              <span class="text-emerald-700 font-black">{{ p.fareAmount | currencyFormatter }}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+              <span>Class: <strong class="text-blue-600">{{ p.travelClass }}</strong></span>
+              <span>Seat (Leg {{ currentLegIndex + 1 }}): <strong [class.text-emerald-700]="p.selectedSeat" [class.text-amber-700]="!p.selectedSeat">
+                {{ p.selectedSeat?.seatNumber || 'Not Selected' }}
+              </strong></span>
+            </div>
+
+            <div *ngIf="holdTimerForPassenger(idx) as timer"
+                 class="mt-2 flex items-center justify-between text-[10px] font-black text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+              <span><app-icon name="hourglass"></app-icon> Seat hold</span>
+              <span>{{ timer }}</span>
+            </div>
+
+            <!-- Multi-Leg Seat Breakdown -->
+            <div *ngIf="tripLegs.length > 1" class="pt-2 mt-2 border-t border-slate-200 space-y-1 text-[11px]">
+              <div *ngFor="let l of tripLegs; let lIdx = index" class="flex justify-between items-center text-slate-600">
+                <app-icon *ngIf="lIdx === 0 && tripType === 'ROUND_TRIP'" name="plane-takeoff"></app-icon>
+                <app-icon *ngIf="lIdx === 1 && tripType === 'ROUND_TRIP'" name="plane-landing"></app-icon>
+                <span>{{ lIdx === 0 && tripType === 'ROUND_TRIP' ? 'Outbound' : (lIdx === 1 && tripType === 'ROUND_TRIP' ? 'Return' : 'Leg ' + (lIdx + 1)) }}:</span>
+                <span class="font-bold" [class.text-emerald-700]="l.seats[idx]" [class.text-amber-700]="!l.seats[idx]">
+                  {{ l.seats[idx]?.seatNumber || 'Not Selected' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combined Total Calculation -->
+        <div class="pt-4 border-t border-slate-200 space-y-2">
+          <div class="flex justify-between text-xs text-slate-500">
+            <span>Total Passengers</span>
+            <span class="text-slate-900 font-bold">{{ passengers.length }}</span>
+          </div>
+          <div *ngIf="tripLegs.length > 1" class="flex justify-between text-xs text-blue-600">
+            <span>Flight Legs</span>
+            <span class="font-bold">{{ tripLegs.length }} Legs ({{ tripLegs.length * passengers.length }} Tickets Total)</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500">
+            <span>Cabin Fares & Seat Charges</span>
+            <span class="text-slate-900 font-bold">{{ totalCombinedTripFare | currencyFormatter }}</span>
+          </div>
+          <div class="flex justify-between text-sm font-black text-slate-900 pt-2 border-t border-slate-200">
+            <span>Total Amount</span>
+            <span class="text-2xl text-blue-600 font-black">{{ totalCombinedTripFare | currencyFormatter }}</span>
+          </div>
+        </div>
+
+        <!-- Proceed Action Button -->
+        <div class="space-y-2.5">
+          <button type="button" (click)="proceedToPassengerDetails()"
+                  [disabled]="!allPassengersHaveSeats || !hasActiveHolds || isCheckingHolds"
+                  class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-black uppercase tracking-wider shadow-lg shadow-blue-600/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all transform active:scale-95">
+            <span *ngIf="isCheckingHolds">Checking seat holds…</span>
+            <span *ngIf="!isCheckingHolds && allPassengersHaveSeats && hasActiveHolds">
+              Next: Passenger Info & Meal Selection <app-icon name="arrow-right"></app-icon>
+            </span>
+            <span *ngIf="!isCheckingHolds && (!allPassengersHaveSeats || !hasActiveHolds)">
+              Select All Seats (Leg {{ currentLegIndex + 1 }} of {{ tripLegs.length }})
+            </span>
+          </button>
+
+          <div *ngIf="holdExpiredNotice" class="p-3 bg-red-50 rounded-2xl border border-red-200 text-xs text-red-900 flex items-center gap-2">
+            <span><app-icon name="hourglass"></app-icon></span>
+            <span>Your hold expired, so checkout is paused until every passenger has a fresh seat.</span>
+          </div>
+
+          <div *ngIf="!holdExpiredNotice" class="p-3 bg-amber-50/80 rounded-2xl border border-amber-200 text-xs text-amber-950 flex items-center gap-2">
+            <span><app-icon name="info"></app-icon></span>
+            <span>Seats are held for two minutes. The countdown follows the server clock and cannot be extended by refreshing the page.</span>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+            <span><app-icon name="utensils"></app-icon></span>
+            <span>Next Step: Choose dietary in-flight meals (Veg, Non-Veg, Vegan, Jain, Kids) for every passenger.</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

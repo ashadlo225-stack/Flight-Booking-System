@@ -1,0 +1,1252 @@
+<div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+
+  <!-- TOP HEADER WITH TRIP TYPE SWITCHER -->
+  <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-slate-200">
+    <div>
+      <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Book a Flight</h2>
+      <p class="text-xs text-slate-500 mt-1">Search real-time airline schedules, seat maps, and multi-leg tickets.</p>
+    </div>
+
+    <!-- Trip Type Mode Switcher Pills -->
+    <div class="bg-slate-200/80 p-1.5 rounded-2xl flex items-center gap-1 shadow-inner">
+      <button type="button" (click)="setTripType('ONE_WAY')"
+              class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5"
+              [ngClass]="tripType === 'ONE_WAY' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+        <span><app-icon name="plane"></app-icon></span> One Way
+      </button>
+
+      <button type="button" (click)="setTripType('ROUND_TRIP')"
+              class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5"
+              [ngClass]="tripType === 'ROUND_TRIP' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+        <span><app-icon name="refresh-cw"></app-icon></span> Round Trip
+        <span class="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-md uppercase font-black">2 Tkts/Pax</span>
+      </button>
+
+      <button type="button" (click)="setTripType('MULTI_CITY')"
+              class="px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5"
+              [ngClass]="tripType === 'MULTI_CITY' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+        <span><app-icon name="globe"></app-icon></span> Multi City
+        <span class="text-[9px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md uppercase font-black">Multi-Leg</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- LEFT MAIN SEARCH & RESULTS -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- ============================================================== -->
+      <!-- TOP SEARCH WIDGET CARD (ONE WAY & ROUND TRIP) -->
+      <!-- ============================================================== -->
+      <div *ngIf="tripType !== 'MULTI_CITY'" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          
+          <!-- Origin (From) -->
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200/80 rounded-2xl p-3 px-4 flex items-center justify-between">
+            <div class="flex items-center gap-3 w-full">
+              <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+              <div class="w-full">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">From (Origin)</span>
+                <input type="text" [(ngModel)]="origin" (ngModelChange)="onCriteriaChange()"
+                       placeholder="Enter origin (e.g. DEL, BOM)"
+                       class="bg-transparent font-bold text-xs text-slate-800 outline-none w-full">
+              </div>
+            </div>
+            <span class="text-xs font-black text-slate-400 bg-white px-2 py-1 rounded-md border border-slate-200 shrink-0">{{ origin || 'ALL' }}</span>
+          </div>
+
+          <!-- Swap Origins Button -->
+          <div class="md:col-span-2 flex items-center justify-center">
+            <button type="button" (click)="swapOriginDestination()" title="Swap Origin & Destination"
+                    class="w-10 h-10 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 flex items-center justify-center font-bold text-base transition-all shadow-xs" aria-label="Swap origin and destination">
+              <app-icon name="arrow-left-right"></app-icon>
+            </button>
+          </div>
+
+          <!-- Destination (To) -->
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200/80 rounded-2xl p-3 px-4 flex items-center justify-between">
+            <div class="flex items-center gap-3 w-full">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              </svg>
+              <div class="w-full">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">To (Destination)</span>
+                <input type="text" [(ngModel)]="destination" (ngModelChange)="onCriteriaChange()"
+                       placeholder="Enter destination (e.g. BOM, BLR)"
+                       class="bg-transparent font-bold text-xs text-slate-800 outline-none w-full">
+              </div>
+            </div>
+            <span class="text-xs font-black text-slate-400 bg-white px-2 py-1 rounded-md border border-slate-200 shrink-0">{{ destination || 'ALL' }}</span>
+          </div>
+
+        </div>
+
+        <!-- Dates & Passengers Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          
+          <!-- Outbound Date -->
+          <div [ngClass]="tripType === 'ROUND_TRIP' ? 'sm:col-span-4' : 'sm:col-span-6'" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5 px-4">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">
+              {{ tripType === 'ROUND_TRIP' ? '1. Outbound Date' : 'Departure Date' }}
+            </span>
+            <input type="date" [(ngModel)]="departureDate" (ngModelChange)="onCriteriaChange()"
+                   [min]="minDate"
+                   class="bg-transparent font-bold text-xs text-slate-800 outline-none w-full">
+          </div>
+
+          <!-- Return Date (Only for Round Trip) -->
+          <div *ngIf="tripType === 'ROUND_TRIP'" class="sm:col-span-4 bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5 px-4">
+            <span class="text-[10px] uppercase font-bold text-blue-600 block">2. Return Date</span>
+            <input type="date" [(ngModel)]="returnDate" (ngModelChange)="onCriteriaChange()"
+                   [min]="returnMinDate"
+                   class="bg-transparent font-bold text-xs text-slate-800 outline-none w-full">
+          </div>
+
+          <!-- Passengers Selector with Breakdown Dropdown -->
+          <div [ngClass]="tripType === 'ROUND_TRIP' ? 'sm:col-span-4' : 'sm:col-span-6'" class="relative">
+            <div (click)="togglePassengerDropdown()"
+                 class="bg-slate-50 hover:bg-slate-100/70 border border-slate-200/80 rounded-2xl p-2.5 px-4 flex items-center justify-between cursor-pointer transition-all">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">Passengers</span>
+                <span class="text-xs font-bold text-slate-800 line-clamp-1">{{ passengerSummary }}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 ml-2">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                  {{ passengerCount }} Pax
+                </span>
+                <svg class="w-4 h-4 text-slate-500 transition-transform duration-200" [ngClass]="{'rotate-180': showPassengerDropdown}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Passenger Breakdown Popover / Dropdown Menu -->
+            <div *ngIf="showPassengerDropdown" 
+                 class="absolute z-50 top-full mt-2 right-0 w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3.5 animate-in fade-in zoom-in-95 duration-150">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div>
+                  <h4 class="text-xs font-black uppercase tracking-wider text-slate-900">Passengers</h4>
+                  <p class="text-[10px] text-slate-500">Max 5 passengers allowed per booking</p>
+                </div>
+                <button type="button" (click)="closePassengerDropdown()" class="text-slate-400 hover:text-slate-600 text-xs font-bold p-1" aria-label="Close passenger selector"><app-icon name="x"></app-icon></button>
+              </div>
+
+              <!-- Adults Row -->
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-50">
+                <div>
+                  <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span>Adults</span>
+                    <span class="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 font-bold text-[9px]">12+ yrs</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">Regular fare</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" (click)="decrementAdults()" [disabled]="adultsCount <= 1"
+                          class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                  <span class="w-6 text-center font-black text-xs text-slate-900">{{ adultsCount }}</span>
+                  <button type="button" (click)="incrementAdults()" [disabled]="passengerCount >= 5"
+                          class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                </div>
+              </div>
+
+              <!-- Children Row -->
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-50">
+                <div>
+                  <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span>Children</span>
+                    <span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-bold text-[9px]">2–11 yrs</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">Seat provided</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" (click)="decrementChildren()" [disabled]="childrenCount <= 0"
+                          class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                  <span class="w-6 text-center font-black text-xs text-slate-900">{{ childrenCount }}</span>
+                  <button type="button" (click)="incrementChildren()" [disabled]="passengerCount >= 5"
+                          class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                </div>
+              </div>
+
+              <!-- Infants Row -->
+              <div class="flex items-center justify-between py-1.5">
+                <div>
+                  <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span>Infants</span>
+                    <span class="px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 font-bold text-[9px]">< 2 yrs</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">On lap (max 1 / adult)</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" (click)="decrementInfants()" [disabled]="infantsCount <= 0"
+                          class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                  <span class="w-6 text-center font-black text-xs text-slate-900">{{ infantsCount }}</span>
+                  <button type="button" (click)="incrementInfants()" [disabled]="passengerCount >= 5 || infantsCount >= adultsCount"
+                          class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                </div>
+              </div>
+
+              <!-- Dropdown Footer -->
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-500">Total: <strong class="text-slate-900">{{ passengerCount }}</strong> / 5</span>
+                <button type="button" (click)="closePassengerDropdown()"
+                        class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs">
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Round Trip Ticket Notice -->
+        <div *ngIf="tripType === 'ROUND_TRIP'" class="p-3 bg-blue-50/80 rounded-2xl border border-blue-200 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2 text-blue-900 font-bold">
+            <span><app-icon name="refresh-cw"></app-icon></span>
+            <span>Round Trip Booking: Each person will receive 2 confirmed tickets (1 Outbound ticket + 1 Return ticket).</span>
+          </div>
+          <span class="font-mono text-[11px] font-black text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">
+            Total Tickets: {{ totalTripTicketsCount }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- MULTI-CITY SEARCH WIDGET CARD -->
+      <!-- ============================================================== -->
+      <div *ngIf="tripType === 'MULTI_CITY'" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+        
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">Multi-City Flight Legs</h3>
+            <p class="text-[11px] text-slate-500">Configure continuous routes across multiple destinations. Each passenger receives 1 ticket per leg.</p>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <!-- Passenger Breakdown Selector for Multi-City -->
+            <div class="relative">
+              <button type="button" (click)="togglePassengerDropdown()"
+                      class="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">
+                <span class="text-slate-500">Passengers:</span>
+                <span class="text-slate-900 font-black">{{ passengerSummary }}</span>
+                <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 ml-1">
+                  {{ passengerCount }} Pax
+                </span>
+                <svg class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" [ngClass]="{'rotate-180': showPassengerDropdown}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <!-- Popover when toggled from multi-city -->
+              <div *ngIf="showPassengerDropdown" 
+                   class="absolute z-50 top-full mt-2 right-0 w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3.5 animate-in fade-in zoom-in-95 duration-150">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <div>
+                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-900">Passengers</h4>
+                    <p class="text-[10px] text-slate-500">Max 5 passengers allowed per booking</p>
+                  </div>
+                  <button type="button" (click)="closePassengerDropdown()" class="text-slate-400 hover:text-slate-600 text-xs font-bold p-1" aria-label="Close passenger selector"><app-icon name="x"></app-icon></button>
+                </div>
+
+                <!-- Adults Row -->
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-50">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <span>Adults</span>
+                      <span class="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 font-bold text-[9px]">12+ yrs</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">Regular fare</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" (click)="decrementAdults()" [disabled]="adultsCount <= 1"
+                            class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                    <span class="w-6 text-center font-black text-xs text-slate-900">{{ adultsCount }}</span>
+                    <button type="button" (click)="incrementAdults()" [disabled]="passengerCount >= 5"
+                            class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                  </div>
+                </div>
+
+                <!-- Children Row -->
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-50">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <span>Children</span>
+                      <span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-bold text-[9px]">2–11 yrs</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">Seat provided</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" (click)="decrementChildren()" [disabled]="childrenCount <= 0"
+                            class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                    <span class="w-6 text-center font-black text-xs text-slate-900">{{ childrenCount }}</span>
+                    <button type="button" (click)="incrementChildren()" [disabled]="passengerCount >= 5"
+                            class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                  </div>
+                </div>
+
+                <!-- Infants Row -->
+                <div class="flex items-center justify-between py-1.5">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <span>Infants</span>
+                      <span class="px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 font-bold text-[9px]">< 2 yrs</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">On lap (max 1 / adult)</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" (click)="decrementInfants()" [disabled]="infantsCount <= 0"
+                            class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all">-</button>
+                    <span class="w-6 text-center font-black text-xs text-slate-900">{{ infantsCount }}</span>
+                    <button type="button" (click)="incrementInfants()" [disabled]="passengerCount >= 5 || infantsCount >= adultsCount"
+                            class="w-7 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center font-bold text-sm transition-all shadow-xs">+</button>
+                  </div>
+                </div>
+
+                <!-- Dropdown Footer -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-500">Total: <strong class="text-slate-900">{{ passengerCount }}</strong> / 5</span>
+                  <button type="button" (click)="closePassengerDropdown()"
+                          class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs">
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" (click)="addMultiCityLeg()" [disabled]="multiCityLegs.length >= 4"
+                    class="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-all flex items-center gap-1 shadow-xs">
+              <span>+</span> Add Flight Leg ({{ multiCityLegs.length }}/4)
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-City Legs List -->
+        <div class="space-y-3">
+          <div *ngFor="let leg of multiCityLegs; let idx = index" 
+               class="p-4 rounded-2xl border transition-all"
+               [ngClass]="activeLegIndex === idx ? 'bg-blue-50/40 border-blue-400 shadow-xs' : 'bg-slate-50/60 border-slate-200'">
+            
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center shadow-xs">
+                  {{ idx + 1 }}
+                </span>
+                <span class="text-xs font-black text-slate-800 uppercase tracking-wider">Flight Leg #{{ idx + 1 }}</span>
+                <span *ngIf="leg.selectedFlight" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-300">
+                  <app-icon name="check"></app-icon> {{ leg.selectedFlight.flightNumber }} Selected
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" (click)="setActiveLeg(idx)" 
+                        class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all"
+                        [ngClass]="activeLegIndex === idx ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'">
+                  <span class="inline-flex items-center gap-1">
+                    <app-icon *ngIf="activeLegIndex === idx" name="circle" class="icon-sm"></app-icon>
+                    {{ activeLegIndex === idx ? 'Browsing Flights' : 'Select Flight' }}
+                  </span>
+                </button>
+                <button *ngIf="multiCityLegs.length > 2" type="button" (click)="removeMultiCityLeg(idx)"
+                        class="text-xs text-rose-500 hover:text-rose-700 font-bold px-1.5 py-1" title="Remove leg">
+                  <app-icon name="x"></app-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-white p-2.5 px-3 rounded-xl border border-slate-200">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Origin</span>
+                <input type="text" [(ngModel)]="leg.origin" (ngModelChange)="onCriteriaChange()" class="w-full font-bold text-slate-800 outline-none">
+              </div>
+              <div class="bg-white p-2.5 px-3 rounded-xl border border-slate-200">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Destination</span>
+                <input type="text" [(ngModel)]="leg.destination" (ngModelChange)="onCriteriaChange()" class="w-full font-bold text-slate-800 outline-none">
+              </div>
+              <div class="bg-white p-2.5 px-3 rounded-xl border border-slate-200">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Departure Date</span>
+                <input type="date" [(ngModel)]="leg.departureDate" (ngModelChange)="onCriteriaChange()" [min]="minDate" class="w-full font-bold text-slate-800 outline-none">
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="p-3 bg-indigo-50/80 rounded-2xl border border-indigo-200 text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2 text-indigo-900 font-bold">
+            <span><app-icon name="globe"></app-icon></span>
+            <span>Multi-City Booking: Each passenger will receive {{ multiCityLegs.length }} confirmed tickets (1 ticket per leg).</span>
+          </div>
+          <span class="font-mono text-[11px] font-black text-indigo-800 bg-white px-2 py-0.5 rounded border border-indigo-200">
+            Total Tickets: {{ totalTripTicketsCount }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- ROUND TRIP / MULTI-CITY SELECTION WORKFLOW BAR -->
+      <!-- ============================================================== -->
+      <!-- Round Trip Tab Navigator -->
+      <div *ngIf="tripType === 'ROUND_TRIP'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        
+        <!-- Outbound Leg Selector Tab -->
+        <button type="button" (click)="roundTripLeg = 'OUTBOUND'"
+                class="p-4 rounded-2xl border text-left transition-all relative overflow-hidden"
+                [ngClass]="roundTripLeg === 'OUTBOUND' ? 'bg-blue-50/90 border-blue-500 shadow-sm ring-2 ring-blue-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider"
+                  [ngClass]="roundTripLeg === 'OUTBOUND' ? 'text-blue-700' : 'text-slate-400'">
+              1. Outbound Flight
+            </span>
+            <span *ngIf="selectedOutboundFlight" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+              <app-icon name="check"></app-icon> Picked
+            </span>
+          </div>
+          <div class="text-base font-black text-slate-900 mt-1">{{ origin || 'DEL' }} <app-icon name="arrow-right"></app-icon> {{ destination || 'BOM' }}</div>
+          <div class="text-xs text-slate-500 mt-0.5 flex justify-between">
+            <span>{{ departureDate }}</span>
+            <span *ngIf="selectedOutboundFlight" class="font-bold text-blue-700">{{ selectedOutboundFlight.flightNumber }}</span>
+          </div>
+        </button>
+
+        <!-- Return Leg Selector Tab -->
+        <button type="button" (click)="roundTripLeg = 'RETURN'"
+                class="p-4 rounded-2xl border text-left transition-all relative overflow-hidden"
+                [ngClass]="roundTripLeg === 'RETURN' ? 'bg-blue-50/90 border-blue-500 shadow-sm ring-2 ring-blue-500/20' : 'bg-white border-slate-200 hover:bg-slate-50'">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider"
+                  [ngClass]="roundTripLeg === 'RETURN' ? 'text-blue-700' : 'text-slate-400'">
+              2. Return Flight
+            </span>
+            <span *ngIf="selectedReturnFlight" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+              <app-icon name="check"></app-icon> Picked
+            </span>
+          </div>
+          <div class="text-base font-black text-slate-900 mt-1">{{ destination || 'BOM' }} <app-icon name="arrow-right"></app-icon> {{ origin || 'DEL' }}</div>
+          <div class="text-xs text-slate-500 mt-0.5 flex justify-between">
+            <span>{{ returnDate }}</span>
+            <span *ngIf="selectedReturnFlight" class="font-bold text-blue-700">{{ selectedReturnFlight.flightNumber }}</span>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- SELECTED TRIP OVERVIEW TRAY (ROUND TRIP & MULTI-CITY) -->
+      <!-- ============================================================== -->
+      <div *ngIf="(tripType === 'ROUND_TRIP' && (selectedOutboundFlight || selectedReturnFlight)) || (tripType === 'MULTI_CITY' && selectedTripFlights.length > 0)"
+           class="p-6 rounded-3xl bg-white border border-slate-300 text-slate-800 shadow-sm space-y-4">
+        
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-blue-600">
+              <span class="inline-flex items-center gap-1.5">
+                <app-icon [name]="tripType === 'ROUND_TRIP' ? 'refresh-cw' : 'globe'"></app-icon>
+                {{ tripType === 'ROUND_TRIP' ? 'Round Trip Itinerary' : 'Multi-City Itinerary' }}
+              </span>
+            </span>
+            <h3 class="text-lg font-black text-slate-900">
+              {{ tripType === 'ROUND_TRIP' ? 'Round Trip Booking' : 'Multi-City Flight Package' }}
+            </h3>
+          </div>
+
+          <div class="text-right">
+            <span class="text-[11px] text-slate-500 font-bold block">Combined Total ({{ passengerCount }} Pax)</span>
+            <span class="text-2xl font-black text-emerald-700 font-mono">{{ totalCombinedTripPrice | currencyFormatter }}</span>
+          </div>
+        </div>
+
+        <!-- Selected Flights List -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div *ngFor="let item of selectedTripFlights" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex justify-between font-bold text-blue-700 text-[11px]">
+              <span>{{ item.legTitle }}</span>
+              <span class="text-emerald-700 font-black">{{ getFlightPrice(item.flight) | currencyFormatter }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-black text-slate-900">{{ item.flight.flightNumber }} • {{ item.flight.airline }}</div>
+              <span class="text-[9px] font-black px-2 py-0.5 rounded-full border"
+                    [ngClass]="getFlightScheduleInfo(item.flight).isDaily ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-purple-50 text-purple-700 border-purple-200'">
+                {{ getFlightScheduleInfo(item.flight).badgeText }}
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-500 flex items-center justify-between">
+              <span>{{ item.flight.departureDate }} ({{ item.flight.departureTime }} - {{ item.flight.arrivalTime }})</span>
+              <span class="font-bold text-[10px]" [ngClass]="getFlightScheduleInfo(item.flight).isDaily ? 'text-emerald-700' : 'text-purple-700'">
+                {{ getFlightScheduleInfo(item.flight).description }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmation Trigger Action -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div class="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+            <span><app-icon name="ticket"></app-icon></span>
+            <span>
+              {{ passengerCount }} Passenger(s) × {{ totalTicketsPerPassenger }} Flights = 
+              <strong class="text-slate-900 font-extrabold underline">{{ totalTripTicketsCount }} Confirmed Tickets</strong>
+              ({{ totalTicketsPerPassenger }} tickets per person)
+            </span>
+          </div>
+
+          <div *ngIf="(tripType === 'ROUND_TRIP' && isRoundTripComplete) || (tripType === 'MULTI_CITY' && isMultiCityComplete)"
+               class="flex flex-wrap items-center gap-2.5">
+            <button type="button" (click)="startTripBookingWorkflow()"
+                    class="px-6 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-amber-600/20 transition-all flex items-center gap-2">
+              <span><app-icon name="utensils"></app-icon></span>
+              <span>All-in-One Booking with Meals Modal</span>
+            </button>
+            <button type="button" (click)="proceedToSeatSelection()"
+                    class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2">
+              <span>Proceed to Seats & Passenger Details <app-icon name="arrow-right"></app-icon></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- FLIGHT RESULTS SECTION -->
+      <!-- ============================================================== -->
+      <div class="flex items-center justify-between pt-2">
+        <div>
+          <span class="text-base font-bold text-slate-900">
+            Available Flights for {{ currentSearchOrigin || 'Route' }} <app-icon name="arrow-right"></app-icon> {{ currentSearchDestination || 'Destination' }}
+          </span>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Showing flights matching {{ currentSearchOrigin }} to {{ currentSearchDestination }} on {{ currentSearchDate || 'All Dates' }}
+          </p>
+        </div>
+        <span class="text-xs font-black text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+          {{ (flights | flightFilter:selectedAirlines:maxPrice:selectedCabin:currentSearchOrigin:currentSearchDestination:currentSearchDate:passengerCount).length }} Results
+        </span>
+      </div>
+
+      <!-- LOADING INDICATOR -->
+      <div *ngIf="isLoading" class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
+        <p class="text-xs text-slate-500 mt-2 font-medium">Fetching real-time flights...</p>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div *ngIf="!isLoading && (flights | flightFilter:selectedAirlines:maxPrice:selectedCabin:currentSearchOrigin:currentSearchDestination:currentSearchDate:passengerCount).length === 0" 
+           class="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
+        <div class="text-4xl"><app-icon name="plane"></app-icon></div>
+        <h4 class="text-base font-bold text-slate-700">No Flights Available for {{ currentSearchOrigin }} <app-icon name="arrow-right"></app-icon> {{ currentSearchDestination }}</h4>
+        <p class="text-xs text-slate-400 max-w-md mx-auto">Try clearing origin/destination filters, adjusting dates, or switching cabin class.</p>
+        <button (click)="resetFilters()" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-all">
+          Reset Search Filters
+        </button>
+      </div>
+
+      <!-- FLIGHT RESULTS CARDS GRID -->
+      <div *ngIf="!isLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div *ngFor="let flight of (flights | flightFilter:selectedAirlines:maxPrice:selectedCabin:currentSearchOrigin:currentSearchDestination:currentSearchDate:passengerCount)"
+             class="flight-result-card bg-white rounded-3xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4">
+          
+          <!-- Flight Timing & Fare Header -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/60 font-mono">
+              {{ flight.departureTime }} - {{ flight.arrivalTime }}
+            </span>
+            <span class="text-base font-black text-slate-900">
+              {{ getFlightPrice(flight) | currencyFormatter }}
+              <span class="text-[10px] font-normal text-slate-400">/ person</span>
+            </span>
+          </div>
+
+          <!-- Airline & Route details -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center font-bold text-blue-700 text-xs uppercase shadow-xs">
+              {{ (flight.airline || 'FL').substring(0, 2) }}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-800">{{ flight.airline }}</h4>
+                <!-- Schedule Recurrence Badge (Daily or Specific Days) -->
+                <span [ngClass]="getFlightScheduleInfo(flight).isDaily ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-purple-50 text-purple-700 border-purple-200'"
+                      class="px-2 py-0.5 rounded-full border text-[10px] font-black tracking-wide flex items-center gap-1">
+                  <app-icon [name]="getFlightScheduleInfo(flight).isDaily ? 'calendar-days' : 'zap'"></app-icon>
+                  <span>{{ getFlightScheduleInfo(flight).badgeText }}</span>
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 font-medium">
+                {{ flight.flightNumber }} • {{ flight.source || flight.origin }} <app-icon name="arrow-right"></app-icon> {{ flight.destination }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                <span><app-icon name="calendar"></app-icon> {{ flight.departureDate }}</span>
+                <span>•</span>
+                <span class="text-indigo-600 font-bold"><app-icon name="plane"></app-icon> {{ flight.aircraftModel || 'Airbus A320neo' }} ({{ flight.registrationNumber || 'VT-SKY' }})</span>
+                <span>•</span>
+                <span class="font-bold" [ngClass]="getFlightScheduleInfo(flight).isDaily ? 'text-emerald-700' : 'text-purple-700'">
+                  {{ getFlightScheduleInfo(flight).description }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- In-Flight Dining Preview Badge -->
+          <div class="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-1.5 text-amber-950 font-bold">
+              <span><app-icon name="utensils"></app-icon></span>
+              <span>In-Flight Dining:</span>
+              <span class="text-amber-800 font-medium">Veg, Non-Veg, Vegan, Jain & Kids Meals</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-900 text-[10px] font-black">
+              Complimentary & Paid
+            </span>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500">
+              <span class="bg-slate-100 px-2 py-0.5 rounded">{{ flight.availableSeats }} seats</span>
+              <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">{{ flight.status }}</span>
+            </div>
+
+            <!-- Contextual Selection Buttons -->
+            <div class="flex items-center gap-1.5">
+              <!-- One Way Action Button -->
+              <button *ngIf="tripType === 'ONE_WAY'"
+                      type="button" (click)="selectFlightForTrip(flight)"
+                      class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 flex items-center gap-1">
+                <span>Select Seats & Details <app-icon name="arrow-right"></app-icon></span>
+              </button>
+
+              <!-- Round Trip Outbound Button -->
+              <button *ngIf="tripType === 'ROUND_TRIP' && roundTripLeg === 'OUTBOUND'"
+                      type="button" (click)="selectFlightForTrip(flight)"
+                      class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20">
+                <span>Select Outbound <app-icon name="arrow-right"></app-icon></span>
+              </button>
+
+              <!-- Round Trip Return Button -->
+              <button *ngIf="tripType === 'ROUND_TRIP' && roundTripLeg === 'RETURN'"
+                      type="button" (click)="selectFlightForTrip(flight)"
+                      class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20">
+                <span>Select Return <app-icon name="check"></app-icon></span>
+              </button>
+
+              <!-- Multi City Leg Button -->
+              <button *ngIf="tripType === 'MULTI_CITY'"
+                      type="button" (click)="selectFlightForTrip(flight)"
+                      class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20">
+                <span>Select for Leg {{ activeLegIndex + 1 }} <app-icon name="check"></app-icon></span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT FILTER PANEL -->
+    <div class="flight-filter-panel lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200/80 h-fit space-y-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Filter Flights</h3>
+        <button (click)="resetFilters()" class="text-xs font-bold text-blue-600 hover:underline">Reset</button>
+      </div>
+
+      <!-- Cabin Class Selector -->
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Cabin Class</label>
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+          <button (click)="selectedCabin = 'ALL'"
+                  [class.bg-white]="selectedCabin === 'ALL'"
+                  [class.shadow-sm]="selectedCabin === 'ALL'"
+                  [class.text-blue-600]="selectedCabin === 'ALL'"
+                  [class.font-black]="selectedCabin === 'ALL'"
+                  [class.text-slate-600]="selectedCabin !== 'ALL'"
+                  class="py-2 text-[11px] font-bold rounded-xl transition-all">All</button>
+          <button (click)="selectedCabin = 'BUSINESS'"
+                  [class.bg-white]="selectedCabin === 'BUSINESS'"
+                  [class.shadow-sm]="selectedCabin === 'BUSINESS'"
+                  [class.text-blue-600]="selectedCabin === 'BUSINESS'"
+                  [class.font-black]="selectedCabin === 'BUSINESS'"
+                  [class.text-slate-600]="selectedCabin !== 'BUSINESS'"
+                  class="py-2 text-[11px] font-bold rounded-xl transition-all">Business</button>
+          <button (click)="selectedCabin = 'ECONOMY'"
+                  [class.bg-white]="selectedCabin === 'ECONOMY'"
+                  [class.shadow-sm]="selectedCabin === 'ECONOMY'"
+                  [class.text-blue-600]="selectedCabin === 'ECONOMY'"
+                  [class.font-black]="selectedCabin === 'ECONOMY'"
+                  [class.text-slate-600]="selectedCabin !== 'ECONOMY'"
+                  class="py-2 text-[11px] font-bold rounded-xl transition-all">Economy</button>
+          <button (click)="selectedCabin = 'FIRST'"
+                  [class.bg-white]="selectedCabin === 'FIRST'"
+                  [class.shadow-sm]="selectedCabin === 'FIRST'"
+                  [class.text-blue-600]="selectedCabin === 'FIRST'"
+                  [class.font-black]="selectedCabin === 'FIRST'"
+                  [class.text-slate-600]="selectedCabin !== 'FIRST'"
+                  class="py-2 text-[11px] font-bold rounded-xl transition-all">First</button>
+        </div>
+      </div>
+
+      <!-- Price Range Slider -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0">Max Fare / Seat</label>
+          <span class="text-xs font-black text-blue-600 font-mono">{{ maxPrice | currencyFormatter }}</span>
+        </div>
+        <input type="range" min="2000" max="25000" step="500" [(ngModel)]="maxPrice"
+               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+        <div class="flex justify-between text-[11px] text-slate-400 font-bold mt-1">
+          <span>₹ 2,000</span>
+          <span>₹ 25,000</span>
+        </div>
+      </div>
+
+      <!-- Airlines Checklist -->
+      <div *ngIf="availableAirlines.length > 0">
+        <div class="flex justify-between items-center mb-2">
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-0">Airlines</label>
+          <button (click)="selectAllAirlines()" class="text-[11px] font-bold text-blue-600 hover:underline">Select All</button>
+        </div>
+        <div class="space-y-2.5">
+          <label *ngFor="let airline of availableAirlines"
+                 class="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer transition-all">
+            <div class="flex items-center gap-2.5">
+              <div class="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-700">
+                <app-icon name="plane"></app-icon>
+              </div>
+              <span class="text-xs font-bold text-slate-700">{{ airline }}</span>
+            </div>
+            <input type="checkbox" [checked]="selectedAirlines.includes(airline)"
+                   (change)="toggleAirline(airline)"
+                   class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 accent-blue-600">
+          </label>
+        </div>
+      </div>
+
+      <!-- Trip Mode Summary Box -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+        <span class="font-black text-slate-800 uppercase tracking-wider block">Trip Booking Policy</span>
+        <div class="flex items-center justify-between text-slate-600">
+          <span>Trip Type:</span>
+          <span class="font-bold text-blue-600">{{ tripType }}</span>
+        </div>
+        <div class="flex items-center justify-between text-slate-600">
+          <span>Tickets / Passenger:</span>
+          <span class="font-bold text-emerald-700">{{ totalTicketsPerPassenger }} Ticket(s)</span>
+        </div>
+        <div class="flex items-center justify-between text-slate-600">
+          <span>Total Tickets Issued:</span>
+          <span class="font-black text-slate-900">{{ totalTripTicketsCount }} Ticket(s)</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ============================================================== -->
+<!-- TRIP BOOKING, SEAT PICKER & PAYMENT MODAL -->
+<!-- ============================================================== -->
+<div *ngIf="isBookingModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+  <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-3xl w-full shadow-2xl space-y-6 text-slate-800 my-8">
+    
+    <!-- Modal Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-blue-600">SkyWings Flight Booking</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-mono text-[10px] font-black uppercase">
+            {{ tripType === 'ROUND_TRIP' ? 'Round Trip (2 Tickets/Pax)' : (tripType === 'MULTI_CITY' ? 'Multi-City (' + multiCityLegs.length + ' Tickets/Pax)' : 'One Way') }}
+          </span>
+        </div>
+        <h3 class="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Complete Your Trip Booking</h3>
+      </div>
+
+      <button type="button" (click)="closeBookingModal()" class="text-slate-400 hover:text-slate-600 font-black text-xl p-1" aria-label="Close booking dialog">
+        <app-icon name="x"></app-icon>
+      </button>
+    </div>
+
+    <!-- Stepper Navigation (5 Steps) -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+      <div class="p-2.5 rounded-xl border font-bold"
+           [ngClass]="bookingModalStep === 1 ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-400'">
+        1. Passengers
+      </div>
+      <div class="p-2.5 rounded-xl border font-bold"
+           [ngClass]="bookingModalStep === 2 ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-400'">
+        2. Seats
+      </div>
+      <div class="p-2.5 rounded-xl border font-bold"
+           [ngClass]="bookingModalStep === 3 ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-400'">
+        3. Meals & Food
+      </div>
+      <div class="p-2.5 rounded-xl border font-bold"
+           [ngClass]="bookingModalStep === 4 ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-400'">
+        4. Payment
+      </div>
+      <div class="p-2.5 rounded-xl border font-bold"
+           [ngClass]="bookingModalStep === 5 ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-400'">
+        5. Confirmed
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- STEP 1: PASSENGER DETAILS -->
+    <!-- ============================================================== -->
+    <div *ngIf="bookingModalStep === 1" class="space-y-4">
+      
+      <!-- Contact Info -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-600">Booking Contact Information</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contact Email</label>
+            <input type="email" [(ngModel)]="contactEmail" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mobile Phone</label>
+            <input type="text" [(ngModel)]="contactPhone" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+          </div>
+        </div>
+      </div>
+
+      <!-- Passengers List -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-600">
+          Passenger Details ({{ passengers.length }} Passenger{{ passengers.length > 1 ? 's' : '' }})
+        </h4>
+
+        <div *ngFor="let p of passengers; let idx = index" class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-900">Passenger #{{ idx + 1 }}</span>
+              <span *ngIf="p.passengerType === 'ADULT'" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Adult (12+ yrs)</span>
+              <span *ngIf="p.passengerType === 'CHILD'" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Child (2–11 yrs)</span>
+              <span *ngIf="p.passengerType === 'INFANT'" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">Infant (< 2 yrs)</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">
+              Will receive {{ totalTicketsPerPassenger }} tickets
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Full Name</label>
+              <input type="text" [(ngModel)]="p.fullName" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Date of Birth</label>
+              <input type="date" [(ngModel)]="p.dateOfBirth" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gender</label>
+              <select [(ngModel)]="p.gender" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 Footer -->
+      <div class="flex justify-end pt-2">
+        <button type="button" (click)="bookingModalStep = 2"
+                class="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all">
+          Next: Choose Seats for Every Leg <app-icon name="arrow-right"></app-icon>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- STEP 2: SEATS ALLOCATION FOR EVERY LEG -->
+    <!-- ============================================================== -->
+    <div *ngIf="bookingModalStep === 2" class="space-y-4">
+      
+      <div class="p-3 bg-blue-50/80 rounded-2xl border border-blue-200 text-xs">
+        <span class="font-bold text-blue-900">
+          <app-icon name="plane"></app-icon> Each passenger requires an assigned seat for every flight leg in your itinerary.
+        </span>
+      </div>
+
+      <!-- Flight Leg Seats Configurator -->
+      <div class="space-y-4">
+        <div *ngFor="let item of activeModalFlights; let legIdx = index" 
+             class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs">
+          
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div>
+              <span class="text-xs font-black text-blue-700 uppercase tracking-wider block">{{ item.legTitle }}</span>
+              <span class="text-sm font-black text-slate-900">Flight {{ item.flight.flightNumber }} ({{ item.flight.source || item.flight.origin }} <app-icon name="arrow-right"></app-icon> {{ item.flight.destination }})</span>
+            </div>
+            <span class="text-xs font-bold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
+              {{ item.flight.departureDate }}
+            </span>
+          </div>
+
+          <!-- Passenger Seats for this leg -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div *ngFor="let p of passengers; let pIdx = index" 
+                 class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="font-extrabold text-slate-900 block">#{{ pIdx + 1 }} {{ p.fullName }}</span>
+                <span class="text-[10px] text-slate-400">Class: {{ p.travelClass }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Seat:</span>
+                <input type="text" [ngModel]="legSeats[legIdx]?.[pIdx]" (ngModelChange)="setPassengerSeat(legIdx, pIdx, $event)"
+                       class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono font-black text-center text-xs text-blue-700 uppercase bg-white">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Step 2 Footer -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" (click)="bookingModalStep = 1"
+                class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+          <app-icon name="arrow-left"></app-icon> Back to Passenger Info
+        </button>
+        <button type="button" (click)="bookingModalStep = 3"
+                class="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all">
+          Next: In-Flight Meal Selection <app-icon name="arrow-right"></app-icon>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- STEP 3: FOOD & MEAL SELECTION PER PASSENGER & SEGMENT -->
+    <!-- ============================================================== -->
+    <div *ngIf="bookingModalStep === 3" class="space-y-4">
+      
+      <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-200 text-xs flex items-center justify-between">
+        <div>
+          <span class="font-extrabold text-amber-950 block"><app-icon name="utensils"></app-icon> Customer In-Flight Food & Dietary Preference</span>
+          <span class="text-amber-800 text-[11px]">Select meals for each passenger on every flight segment. Complimentary meals are included; specialty items are calculated dynamically.</span>
+        </div>
+        <div class="text-right shrink-0 ml-3">
+          <span class="text-[10px] uppercase font-bold text-slate-500 block">Total Meals</span>
+          <span class="text-sm font-black text-amber-900 font-mono">{{ totalMealPrice === 0 ? 'Complimentary' : (totalMealPrice | currencyFormatter) }}</span>
+        </div>
+      </div>
+
+      <!-- Meal Selection per Flight Leg -->
+      <div class="space-y-4 max-h-[460px] overflow-y-auto pr-1">
+        <div *ngFor="let item of activeModalFlights; let legIdx = index"
+             class="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-xs">
+          
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <span class="text-xs font-black text-blue-700 uppercase tracking-wider block">{{ item.legTitle }}</span>
+              <span class="text-sm font-black text-slate-900">Flight {{ item.flight.flightNumber }} • {{ item.flight.aircraftModel || 'Aircraft TBA' }}</span>
+            </div>
+            
+            <!-- Quick Apply to All on this leg -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-slate-400 font-bold uppercase">Quick Set:</span>
+              <select #quickMealSelect (change)="applyMealToAllPassengers(legIdx, getLegMealOptions(legIdx)[+quickMealSelect.value])"
+                      class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold bg-slate-50 text-slate-700 focus:outline-none">
+                <option value="" disabled selected>Apply to All Pax</option>
+                <option *ngFor="let m of getLegMealOptions(legIdx); let mIdx = index" [value]="mIdx">
+                  {{ m.name }} ({{ m.complimentary ? 'Free' : ('₹' + m.price) }})
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Passenger Meal Pickers for this leg -->
+          <div class="space-y-3">
+            <div *ngFor="let p of passengers; let pIdx = index"
+                 class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-black text-slate-900 text-xs">Passenger #{{ pIdx + 1 }}: {{ p.fullName }}</span>
+                  <span class="text-[10px] font-bold text-slate-400">({{ p.passengerType || 'ADULT' }})</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] uppercase font-bold text-slate-400">Chosen:</span>
+                  <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-blue-700 font-extrabold text-[11px]">
+                    {{ getSelectedMeal(legIdx, pIdx)?.name || 'No meal selected' }}
+                    <span *ngIf="getSelectedMeal(legIdx, pIdx) && !getSelectedMeal(legIdx, pIdx)?.complimentary && (getSelectedMeal(legIdx, pIdx)?.price || 0) > 0"
+                          class="text-emerald-700 font-mono ml-1 font-black">
+                      +₹{{ getSelectedMeal(legIdx, pIdx)?.price }}
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- No catering on this leg -->
+              <div *ngIf="getLegMealOptions(legIdx).length === 0"
+                   class="p-3 rounded-xl bg-white border border-dashed border-slate-300 text-xs text-slate-500 font-semibold">
+                No meal options are available for flight {{ item.flight.flightNumber }}. You can continue without a meal.
+              </div>
+
+              <!-- Available Meals Option Chips -->
+              <div *ngIf="getLegMealOptions(legIdx).length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1">
+                <button *ngFor="let meal of getLegMealOptions(legIdx)" type="button"
+                        (click)="selectMealForPassenger(legIdx, pIdx, meal)"
+                        class="p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between"
+                        [ngClass]="getSelectedMeal(legIdx, pIdx)?.id === meal.id ? 'bg-blue-50/80 border-blue-500 ring-2 ring-blue-500/20' : 'bg-white border-slate-200 hover:border-slate-300'">
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <span class="text-[9px] uppercase font-black px-1.5 py-0.2 rounded"
+                            [ngClass]="{
+                              'bg-emerald-100 text-emerald-800': meal.category === 'VEGETARIAN' || meal.category === 'VEGAN',
+                              'bg-amber-100 text-amber-800': meal.category === 'NON_VEGETARIAN',
+                              'bg-purple-100 text-purple-800': meal.category === 'JAIN',
+                              'bg-teal-100 text-teal-800': meal.category === 'GLUTEN_FREE',
+                              'bg-pink-100 text-pink-800': meal.category === 'CHILD',
+                              'bg-slate-100 text-slate-700': meal.category === 'NO_MEAL'
+                            }">
+                        {{ meal.category }}
+                      </span>
+                      <span class="font-mono text-[10px] font-black" [ngClass]="meal.complimentary ? 'text-blue-700' : 'text-emerald-700'">
+                        {{ meal.complimentary ? 'FREE' : ('+' + (meal.price | currencyFormatter)) }}
+                      </span>
+                    </div>
+                    <div class="font-bold text-slate-800 text-[11px] leading-tight">{{ meal.name }}</div>
+                    <div class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">{{ meal.description }}</div>
+                  </div>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Step 3 Footer -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" (click)="bookingModalStep = 2"
+                class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+          <app-icon name="arrow-left"></app-icon> Back to Seat Selection
+        </button>
+        <button type="button" (click)="bookingModalStep = 4"
+                class="px-6 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md transition-all">
+          Next: Review & Payment <app-icon name="arrow-right"></app-icon>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- STEP 4: PAYMENT & CHECKOUT -->
+    <!-- ============================================================== -->
+    <div *ngIf="bookingModalStep === 4" class="space-y-4">
+      
+      <!-- Trip Ticket Calculation Breakdown -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+        <h4 class="font-black text-slate-800 uppercase tracking-wider">Itinerary & Fare Summary</h4>
+        
+        <div *ngFor="let item of activeModalFlights" class="flex justify-between py-1 border-b border-slate-200/50">
+          <span class="text-slate-600">{{ item.legTitle }} (Flight {{ item.flight.flightNumber }})</span>
+          <span class="font-bold text-slate-900">{{ getFlightPrice(item.flight) | currencyFormatter }} × {{ passengerCount }} Pax</span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-slate-200/50">
+          <span class="text-slate-600">Flight Fares Subtotal:</span>
+          <span class="font-bold text-slate-800">{{ totalCombinedTripPrice | currencyFormatter }}</span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-slate-200/50">
+          <span class="text-slate-600">Selected In-Flight Meals:</span>
+          <span class="font-bold" [ngClass]="totalMealPrice === 0 ? 'text-blue-700' : 'text-emerald-700'">
+            {{ totalMealPrice === 0 ? 'Included (Complimentary)' : (totalMealPrice | currencyFormatter) }}
+          </span>
+        </div>
+
+        <div class="flex justify-between py-1 border-b border-slate-200/50">
+          <span class="text-slate-600">Total Confirmed Tickets:</span>
+          <span class="font-bold text-emerald-700">{{ totalTripTicketsCount }} Tickets ({{ totalTicketsPerPassenger }} per person)</span>
+        </div>
+
+        <div class="flex justify-between pt-2 text-sm font-black text-slate-900">
+          <span>Total Payable:</span>
+          <span class="text-emerald-700 text-base font-black font-mono">{{ grandTotalTripPrice | currencyFormatter }}</span>
+        </div>
+      </div>
+
+      <!-- Payment Method Switcher -->
+      <div class="space-y-3">
+        <label class="block text-xs font-black uppercase tracking-wider text-slate-700">Select Payment Method</label>
+        <div class="grid grid-cols-3 gap-3">
+          <button type="button" (click)="paymentMethod = 'CARD'"
+                  class="p-3 rounded-2xl border text-center text-xs font-black transition-all"
+                  [ngClass]="paymentMethod === 'CARD' ? 'bg-blue-50 border-blue-500 text-blue-700 ring-2 ring-blue-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'">
+            <app-icon name="credit-card"></app-icon> Credit/Debit Card
+          </button>
+          <button type="button" (click)="paymentMethod = 'UPI'"
+                  class="p-3 rounded-2xl border text-center text-xs font-black transition-all"
+                  [ngClass]="paymentMethod === 'UPI' ? 'bg-blue-50 border-blue-500 text-blue-700 ring-2 ring-blue-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'">
+            <app-icon name="smartphone"></app-icon> UPI / QR Code
+          </button>
+          <button type="button" (click)="paymentMethod = 'NETBANKING'"
+                  class="p-3 rounded-2xl border text-center text-xs font-black transition-all"
+                  [ngClass]="paymentMethod === 'NETBANKING' ? 'bg-blue-50 border-blue-500 text-blue-700 ring-2 ring-blue-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'">
+            <app-icon name="landmark"></app-icon> Net Banking
+          </button>
+        </div>
+
+        <!-- Card Form -->
+        <div *ngIf="paymentMethod === 'CARD'" class="space-y-3 pt-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Card Number</label>
+              <input type="text" [(ngModel)]="paymentForm.cardNumber" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cardholder Name</label>
+              <input type="text" [(ngModel)]="paymentForm.cardHolder" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Expiry (MM/YY)</label>
+              <input type="text" [(ngModel)]="paymentForm.expiry" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">CVV</label>
+              <input type="password" [(ngModel)]="paymentForm.cvv" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+            </div>
+          </div>
+        </div>
+
+        <!-- UPI Form -->
+        <div *ngIf="paymentMethod === 'UPI'" class="p-4 bg-slate-50 rounded-2xl text-center space-y-2 text-xs">
+          <span class="text-2xl block"><app-icon name="smartphone"></app-icon></span>
+          <span class="font-bold text-slate-800 block">Instant UPI Payment (Google Pay, PhonePe, Paytm, BHIM)</span>
+          <input type="text" [(ngModel)]="paymentForm.upiId" class="w-64 mx-auto px-3 py-1.5 rounded-xl border border-slate-300 text-center font-mono font-bold block">
+        </div>
+
+        <!-- Net Banking Form -->
+        <div *ngIf="paymentMethod === 'NETBANKING'" class="space-y-2 pt-2 text-xs">
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Select Bank</label>
+          <select [(ngModel)]="paymentForm.bank" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white">
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="State Bank of India">State Bank of India</option>
+            <option value="Axis Bank">Axis Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 4 Footer -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" (click)="bookingModalStep = 3"
+                class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+          <app-icon name="arrow-left"></app-icon> Back to Meal Selection
+        </button>
+        <button type="button" (click)="submitTripBooking()" [disabled]="isSubmittingBooking"
+                class="px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition-all">
+          <span *ngIf="isSubmittingBooking" class="inline-block animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent"></span>
+          <span>Pay {{ grandTotalTripPrice | currencyFormatter }} & Confirm Trip <app-icon name="check"></app-icon></span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- STEP 5: TRIP CONFIRMED & ALL TICKETS ISSUED -->
+    <!-- ============================================================== -->
+    <div *ngIf="bookingModalStep === 5" class="text-center py-4 space-y-6">
+      
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto font-black shadow-inner">
+        <app-icon name="check"></app-icon>
+      </div>
+
+      <div>
+        <h3 class="text-2xl font-black text-slate-900">Trip Confirmed & All Tickets Issued!</h3>
+        <p class="text-xs text-slate-500 max-w-lg mx-auto mt-1">
+          {{ tripType === 'ROUND_TRIP' ? 'Your round-trip reservation is confirmed. Each passenger has been issued 2 confirmed tickets.' : 'Your multi-leg journey is confirmed with individual tickets issued for every flight leg.' }}
+        </p>
+        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-black">
+          <span>Parent Booking Reference (PNR):</span>
+          <span class="font-mono text-sm underline">{{ parentBookingReference }}</span>
+        </div>
+      </div>
+
+      <!-- Tickets Grid Cards -->
+      <div class="space-y-3 text-left max-h-80 overflow-y-auto pr-1">
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-500">
+          Generated Boarding Passes ({{ createdTripTickets.length }} Tickets)
+        </h4>
+
+        <div *ngFor="let t of createdTripTickets; let idx = index"
+             class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-white hover:border-blue-300 transition-all space-y-2 text-xs">
+          
+          <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center">
+                {{ idx + 1 }}
+              </span>
+              <span class="font-extrabold text-blue-700">{{ t.legTitle }}</span>
+              <span class="text-slate-400">•</span>
+              <span class="font-mono font-bold text-slate-800">PNR: {{ t.pnr }}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+              CONFIRMED
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400 block">Passenger</span>
+              <span class="font-black text-slate-900">{{ t.passengerName }}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Flight & Route</span>
+              <span class="font-bold text-slate-800">{{ t.flightNumber }} ({{ t.route }})</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Seat</span>
+              <span class="font-mono font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 inline-block">
+                {{ t.seatNumber }}
+              </span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Ticket Number</span>
+              <span class="font-mono font-bold text-blue-700">{{ t.ticketNumber }}</span>
+            </div>
+          </div>
+
+          <!-- Meal Details Row -->
+          <div class="pt-1 border-t border-slate-100 flex items-center justify-between text-[10px]">
+            <div class="flex items-center gap-1.5 text-slate-600">
+              <span class="text-sm"><app-icon name="utensils"></app-icon></span>
+              <span class="font-bold">Meal Preference:</span>
+              <span class="text-blue-700 font-extrabold">{{ t.mealName || 'No meal selected' }}</span>
+            </div>
+            <span class="text-slate-400 font-mono">Itinerary Group: {{ t.parentPnr || parentBookingReference }}</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <a routerLink="/tickets/my-tickets" (click)="closeBookingModal()"
+           class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-blue-600/20 transition-all flex items-center gap-1.5">
+          <span><app-icon name="ticket"></app-icon></span> View in My Bookings & E-Tickets
+        </a>
+
+        <button type="button" (click)="closeBookingModal()"
+                class="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+          Close Window
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

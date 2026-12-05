@@ -1,0 +1,248 @@
+<div class="min-h-screen bg-slate-50 text-slate-800 p-6 md:p-10">
+  <div class="max-w-4xl mx-auto space-y-8">
+
+    <!-- Top Nav -->
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+      <a routerLink="/tickets/my-tickets" class="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1.5 transition-colors">
+        <span><app-icon name="arrow-left"></app-icon></span> Back to My Bookings
+      </a>
+      <div class="flex items-center gap-2">
+        <span *ngIf="isValid && booking.isRescheduled" class="text-xs font-black text-amber-800 bg-amber-50 px-3.5 py-1.5 rounded-full border border-amber-300 shadow-sm flex items-center gap-1.5">
+          <span><app-icon name="refresh-cw"></app-icon></span> Reissued After Reschedule (PNR: {{ booking.bookingReference || bookingReference }})
+        </span>
+        <span *ngIf="isValid && !booking.isRescheduled" class="text-xs font-black text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 shadow-sm">
+          <app-icon name="circle"></app-icon> Confirmed & Issued (PNR: {{ booking.bookingReference || bookingReference }})
+        </span>
+        <span *ngIf="!isValid && pass" class="text-xs font-black text-rose-800 bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-300 shadow-sm">
+          {{ stateLabel }} (PNR: {{ booking.bookingReference || bookingReference }})
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-16">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-blue-600 border-t-transparent"></div>
+      <p class="text-xs text-slate-500 mt-3 font-bold">Verifying boarding-pass status with the booking system...</p>
+    </div>
+
+    <!-- Verification could not be completed: never fall back to a "confirmed" pass. -->
+    <div *ngIf="!isLoading && loadError" class="bg-white border border-rose-300 rounded-3xl p-8 text-center space-y-3">
+      <div class="text-4xl"><app-icon name="ban"></app-icon></div>
+      <h3 class="text-lg font-black text-rose-800">Boarding Pass Could Not Be Verified</h3>
+      <p class="text-xs text-slate-600 max-w-md mx-auto">{{ loadError }}</p>
+      <p class="text-[11px] text-slate-500">A pass is only shown when the booking system confirms the booking is valid for travel.</p>
+      <a routerLink="/tickets/my-tickets" class="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-wider">Back to My Bookings</a>
+    </div>
+
+    <!-- STATE BANNER -->
+    <div *ngIf="!isLoading && !loadError && pass"
+         class="rounded-2xl border p-5 flex items-start gap-3"
+         [ngClass]="{
+           'bg-emerald-50 border-emerald-200': isValid,
+           'bg-rose-50 border-rose-300': isCancelled,
+           'bg-amber-50 border-amber-300': isSuperseded,
+           'bg-slate-100 border-slate-300': isNotEligible
+         }">
+      <app-icon class="icon-2xl" [name]="isValid ? 'circle-check' : (isCancelled ? 'ban' : (isSuperseded ? 'triangle-alert' : 'info'))"></app-icon>
+      <div class="space-y-1">
+        <div class="text-sm font-black uppercase tracking-wider"
+             [ngClass]="{
+               'text-emerald-800': isValid,
+               'text-rose-800': isCancelled,
+               'text-amber-900': isSuperseded,
+               'text-slate-700': isNotEligible
+             }">
+          {{ stateLabel }}
+        </div>
+        <p class="text-xs leading-relaxed"
+           [ngClass]="{
+             'text-emerald-900': isValid,
+             'text-rose-900': isCancelled,
+             'text-amber-900': isSuperseded,
+             'text-slate-600': isNotEligible
+           }">{{ pass.reason }}</p>
+        <p class="text-[10px] font-mono text-slate-500">
+          Booking: {{ booking.bookingStatus }} • Payment: {{ booking.paymentStatus }} • Pass ID: {{ pass.boardingPassId }}
+        </p>
+      </div>
+    </div>
+
+    <!-- MAIN E-TICKET & BOARDING PASS CONTAINER -->
+    <div *ngIf="!isLoading && !loadError && pass" class="relative space-y-6">
+
+      <!-- Non-valid watermark overlay -->
+      <div *ngIf="!isValid" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden rounded-3xl">
+        <span class="text-5xl sm:text-7xl font-black uppercase tracking-widest text-rose-600/15 rotate-[-24deg] select-none text-center leading-tight">
+          {{ isCancelled ? 'CANCELLED — NOT VALID FOR TRAVEL' : (isSuperseded ? 'SUPERSEDED — NOT VALID' : 'NOT VALID FOR TRAVEL') }}
+        </span>
+      </div>
+
+      <!-- PNR & Flight Information Header Banner -->
+      <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden"
+           [ngClass]="isValid ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700' : 'bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800'">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-black uppercase tracking-widest text-sky-200">
+                {{ isValid ? 'SkyWings Airlines Official E-Ticket' : 'SkyWings Airlines — Invalidated Record' }}
+              </span>
+              <span *ngIf="isValid && booking.isRescheduled" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] tracking-wider uppercase shadow">
+                <app-icon name="refresh-cw"></app-icon> RESCHEDULED / REISSUED
+              </span>
+              <span *ngIf="!isValid" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-black text-[10px] tracking-wider uppercase shadow">
+                {{ pass.boardingPassState }}
+              </span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">Booking PNR: {{ booking.bookingReference }}</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-sky-200 font-bold">Total Paid ({{ booking.passengers?.length || 1 }} Pax)</div>
+            <div class="text-2xl font-black text-white">{{ booking.fareAmount | currencyFormatter }}</div>
+          </div>
+        </div>
+
+        <!-- Route & Timing Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-200">Origin Departure</span>
+            <div class="text-2xl font-black">{{ booking.source || flight?.source || flight?.origin || 'DEL' }}</div>
+            <div class="text-xs text-slate-200 mt-1">{{ flight?.departureDate || booking.departureDate }} • {{ flight?.departureTime }}</div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center text-center">
+            <span class="text-[10px] font-bold text-sky-200 uppercase tracking-widest mb-1">{{ flight?.duration || 'Non-Stop' }}</span>
+            <div class="w-full relative flex items-center justify-center">
+              <div class="w-full border-t border-white/30"></div>
+              <div class="absolute w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-xs font-black"><app-icon name="plane"></app-icon></div>
+            </div>
+            <span class="text-xs font-bold text-sky-200 mt-1">Flight {{ booking.flightNumber || flight?.flightNumber }}</span>
+          </div>
+
+          <div class="text-left sm:text-right">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-200">Destination Arrival</span>
+            <div class="text-2xl font-black">{{ booking.destination || flight?.destination || 'BOM' }}</div>
+            <div class="text-xs text-slate-200 mt-1">{{ flight?.arrivalDate || flight?.departureDate }} • {{ flight?.arrivalTime }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDIVIDUAL PASSENGER BOARDING PASS CARDS -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-black uppercase tracking-wider text-slate-500">
+          Individual Passenger Boarding Passes ({{ booking.passengers?.length || 1 }})
+        </h3>
+
+        <div *ngFor="let p of booking.passengers; let idx = index"
+             class="bg-white border rounded-3xl p-6 sm:p-7 shadow-sm transition-all space-y-4"
+             [ngClass]="isValid ? 'border-slate-200/80 hover:shadow-md' : 'border-rose-200 bg-slate-50'">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 font-black text-xs flex items-center justify-center border border-blue-200">
+                #{{ idx + 1 }}
+              </span>
+              <div>
+                <div class="text-base font-extrabold text-slate-900">{{ p.fullName }}</div>
+                <div class="text-xs text-slate-500">Ticket: <strong class="text-blue-700 font-mono">{{ p.ticketNumber || ('TKT-' + booking.bookingReference + '-0' + (idx + 1)) }}</strong></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span *ngIf="isValid && booking.isRescheduled" class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 font-extrabold text-xs">
+                <app-icon name="refresh-cw"></app-icon> Reissued
+              </span>
+              <span *ngIf="!isValid" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-800 border border-rose-300 font-extrabold text-xs">
+                {{ pass.boardingPassState }}
+              </span>
+              <span class="px-3 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/70 font-extrabold text-xs">
+                {{ p.travelClass }}
+              </span>
+              <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-black text-xs">
+                Seat {{ p.seatNumber }}
+              </span>
+              <span *ngIf="p.mealName" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 font-extrabold text-xs flex items-center gap-1">
+                <span><app-icon name="utensils"></app-icon></span>
+                <span>{{ p.mealName }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- In-Flight Dining Row -->
+          <div *ngIf="p.mealName" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2 text-amber-950 font-bold">
+              <span><app-icon name="utensils"></app-icon> In-Flight Meal:</span>
+              <span class="text-amber-900 font-black">{{ p.mealName }}</span>
+              <span *ngIf="p.dietaryPreference" class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-white text-amber-800 font-bold border border-amber-200">{{ p.dietaryPreference }}</span>
+            </div>
+            <span class="text-xs font-mono font-bold" [class.text-emerald-700]="p.mealPrice && p.mealPrice > 0" [class.text-slate-500]="!p.mealPrice || p.mealPrice === 0">
+              {{ p.mealPrice && p.mealPrice > 0 ? ('₹' + p.mealPrice) : 'Complimentary' }}
+            </span>
+          </div>
+
+          <!-- Grid Breakdown -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+            <div class="p-3 rounded-2xl border"
+                 [ngClass]="isValid ? 'bg-emerald-50/60 border-emerald-100' : 'bg-rose-50 border-rose-200'">
+              <span class="block font-bold text-[11px] uppercase tracking-wider"
+                    [ngClass]="isValid ? 'text-emerald-700' : 'text-rose-800'">Pass Status</span>
+              <span class="font-black mt-0.5 block"
+                    [ngClass]="isValid ? 'text-emerald-800' : 'text-rose-800'">
+                {{ isValid ? (booking.isRescheduled ? 'REISSUED — CONFIRMED' : (p.passengerStatus || 'CONFIRMED')) : pass.boardingPassState }}
+              </span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+              <span class="text-slate-400 block font-bold text-[11px] uppercase tracking-wider">Individual Fare</span>
+              <span class="font-black text-slate-900 mt-0.5 block">{{ (p.fareAmount || booking.fareAmount) | currencyFormatter }}</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+              <span class="text-slate-400 block font-bold text-[11px] uppercase tracking-wider">Gate</span>
+              <span class="font-black text-blue-700 mt-0.5 block">{{ isValid ? (flight?.gate || 'T2 - G14') : '—' }}</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+              <span class="text-slate-400 block font-bold text-[11px] uppercase tracking-wider">Boarding Time</span>
+              <span class="font-black text-amber-700 mt-0.5 block">{{ isValid ? '45 Min Prior' : 'Not Applicable' }}</span>
+            </div>
+          </div>
+
+          <!-- Barcode strip: only a valid pass carries one -->
+          <div class="pt-2">
+            <div *ngIf="isValid" class="h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-700 text-xs font-mono tracking-widest border border-slate-200">
+              ||||| ||| |||||| |||| | |||||||| |||||| |||| | ||||
+            </div>
+            <div *ngIf="isValid" class="text-center text-[10px] font-mono text-slate-400 font-bold tracking-wider mt-1">
+              *{{ booking.bookingReference }}*{{ p.ticketNumber }}*{{ p.seatNumber }}*
+            </div>
+            <div *ngIf="!isValid" class="h-10 bg-rose-50 rounded-xl flex items-center justify-center text-rose-700 text-xs font-black uppercase tracking-widest border border-dashed border-rose-300">
+              <app-icon name="barcode"></app-icon><app-icon name="barcode"></app-icon> NO VALID BARCODE — PASS {{ pass.boardingPassState }} <app-icon name="barcode"></app-icon><app-icon name="barcode"></app-icon>
+            </div>
+            <div *ngIf="!isValid" class="text-center text-[10px] font-mono text-rose-400 font-bold tracking-wider mt-1">
+              Verification token revoked for pass {{ pass.boardingPassId }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-4">
+        <a [routerLink]="['/tracking/live-radar']" [queryParams]="{ flightNumber: flight?.flightNumber }"
+           class="px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 border border-slate-200 shadow-sm transition-all flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+          Track Live Flight Radar
+        </a>
+
+        <button *ngIf="isValid" (click)="downloadPass()"
+                class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-blue-600/30 transition-all">
+          Print / Download All Boarding Passes
+        </button>
+
+        <span *ngIf="!isValid"
+              class="px-8 py-3.5 rounded-2xl bg-slate-200 text-slate-500 text-xs font-black uppercase tracking-wider cursor-not-allowed"
+              [title]="pass?.reason">
+          Printing Disabled — Pass {{ pass?.boardingPassState }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+</div>

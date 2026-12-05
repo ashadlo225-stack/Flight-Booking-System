@@ -1,0 +1,1996 @@
+{
+  "info": {
+    "name": "Flight Booking System - Complete 11-Folder API Suite",
+    "_postman_id": "f89d0b5e-63f2-4e6b-a2c9-9c5e3d789012",
+    "description": "Comprehensive Postman Collection v2.1 covering all microservices, 5 user roles, Customer Profile Access Control, Public and Protected Live Flight Tracking, 5-minute airborne simulation, and Professional HTML Email notifications.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayBaseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "authBaseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "flightBaseUrl",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "searchBaseUrl",
+      "value": "http://localhost:8083",
+      "type": "string"
+    },
+    {
+      "key": "bookingBaseUrl",
+      "value": "http://localhost:8084",
+      "type": "string"
+    },
+    {
+      "key": "fareBaseUrl",
+      "value": "http://localhost:8085",
+      "type": "string"
+    },
+    {
+      "key": "seatBaseUrl",
+      "value": "http://localhost:8086",
+      "type": "string"
+    },
+    {
+      "key": "paymentBaseUrl",
+      "value": "http://localhost:8087",
+      "type": "string"
+    },
+    {
+      "key": "invoiceBaseUrl",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "notificationBaseUrl",
+      "value": "http://localhost:8089",
+      "type": "string"
+    },
+    {
+      "key": "checkinBaseUrl",
+      "value": "http://localhost:8090",
+      "type": "string"
+    },
+    {
+      "key": "profileBaseUrl",
+      "value": "http://localhost:8091",
+      "type": "string"
+    },
+    {
+      "key": "trackingBaseUrl",
+      "value": "http://localhost:8092",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "supportToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "airportAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "aircraftCompanyAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "flightId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "flightNumber",
+      "value": "AI202",
+      "type": "string"
+    },
+    {
+      "key": "trackingId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fareId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "seatId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "seatNumber",
+      "value": "1A",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "bookingReference",
+      "value": "BK-DEMO1001",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "paymentReference",
+      "value": "PAY-DEMO1001",
+      "type": "string"
+    },
+    {
+      "key": "invoiceId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "checkInId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "passengerId",
+      "value": "P1001",
+      "type": "string"
+    },
+    {
+      "key": "boardingPassId",
+      "value": "BP-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Authentication",
+      "item": [
+        {
+          "name": "1.1 Register Customer (PUBLIC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/register",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Customer\",\n  \"email\": \"customer@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set(\"customerToken\", json.accessToken); pm.environment.set(\"customerToken\", json.accessToken); }",
+                  "if (json.userId) { pm.collectionVariables.set(\"userId\", json.userId); pm.environment.set(\"userId\", json.userId); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Login Customer (PUBLIC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/login",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set(\"customerToken\", json.accessToken); pm.environment.set(\"customerToken\", json.accessToken); }",
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Login Admin (PUBLIC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/login",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set(\"adminToken\", json.accessToken); pm.environment.set(\"adminToken\", json.accessToken); }",
+                  "if (json.userId) { pm.collectionVariables.set(\"adminId\", json.userId); pm.environment.set(\"adminId\", json.userId); }",
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Get Profile (me) (AUTHENTICATED)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/me",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.5 Forgot Password (PUBLIC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/forgot-password",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.6 Reset Password (PUBLIC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/reset-password",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"token\": \"12345678\",\n  \"newPassword\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.7 Admin Create SUPPORT Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/users",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Support Agent\",\n  \"email\": \"support@example.com\",\n  \"password\": \"Password123\",\n  \"role\": \"SUPPORT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.8 Admin Create AIRPORT_ADMIN Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/users",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Airport Manager\",\n  \"email\": \"airport@example.com\",\n  \"password\": \"Password123\",\n  \"role\": \"AIRPORT_ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.9 Admin Create AIRCRAFT_COMPANY_ADMIN Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/users",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Fleet Manager\",\n  \"email\": \"aircraft@example.com\",\n  \"password\": \"Password123\",\n  \"role\": \"AIRCRAFT_COMPANY_ADMIN\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Profile",
+      "item": [
+        {
+          "name": "2.1 Customer Creates Own Profile (CUSTOMER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Customer\",\n  \"email\": \"customer@example.com\",\n  \"phoneNumber\": \"+919876543210\",\n  \"address\": \"123 Brigade Road, Bangalore\",\n  \"dateOfBirth\": \"1995-05-20\",\n  \"gender\": \"MALE\",\n  \"nationality\": \"Indian\",\n  \"passportNumber\": \"J1234567\",\n  \"passportExpiryDate\": \"2032-10-15\",\n  \"passportIssuingCountry\": \"IND\",\n  \"emergencyContactName\": \"Jane Customer\",\n  \"emergencyContactPhone\": \"+919876543211\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"profileId\", json.id); pm.environment.set(\"profileId\", json.id); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Customer Views Own Profile (/me) (CUSTOMER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/me",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Customer Updates Own Profile (CUSTOMER)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Customer Updated\",\n  \"phoneNumber\": \"+919876543299\",\n  \"address\": \"456 Indiranagar, Bangalore\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.4 Customer Updates Own Passport Details (CUSTOMER)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/{{profileId}}/passport",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "passport"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passportNumber\": \"K9876543\",\n  \"passportExpiryDate\": \"2035-12-31\",\n  \"passportIssuingCountry\": \"IND\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.5 Customer Updates Own Contact Details (CUSTOMER)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/{{profileId}}/contact",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}",
+                "contact"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+919876543333\",\n  \"emergencyContactName\": \"Robert Customer\",\n  \"emergencyContactPhone\": \"+919876543444\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2.6 Admin Views Any Customer Profile (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/{{profileId}}",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "{{profileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.7 Admin Searches Customer Profiles (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/search",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "John"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.8 Admin Gets All Profiles (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.9 Negative: Customer Views Another Customer Profile (403 FORBIDDEN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "1"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              }
+            ],
+            "url": {
+              "raw": "{{profileBaseUrl}}/api/profiles/999",
+              "host": [
+                "{{profileBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profiles",
+                "999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Flights",
+      "item": [
+        {
+          "name": "3.1 Admin Creates Flight AI202 (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{flightBaseUrl}}/api/flights",
+              "host": [
+                "{{flightBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"AI202\",\n  \"airline\": \"Air India\",\n  \"origin\": \"CJB\",\n  \"destination\": \"DEL\",\n  \"departureTime\": \"2026-09-20T10:30:00\",\n  \"arrivalTime\": \"2026-09-20T13:15:00\",\n  \"totalSeats\": 180,\n  \"availableSeats\": 180,\n  \"status\": \"SCHEDULED\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"flightId\", json.id); pm.environment.set(\"flightId\", json.id); }",
+                  "if (json.flightNumber) { pm.collectionVariables.set(\"flightNumber\", json.flightNumber); pm.environment.set(\"flightNumber\", json.flightNumber); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Search Flights Catalog (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{searchBaseUrl}}/api/search/flights",
+              "host": [
+                "{{searchBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "flights"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "CJB"
+                },
+                {
+                  "key": "destination",
+                  "value": "DEL"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-09-20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.3 Get Flight by Flight Number (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{flightBaseUrl}}/api/flights/number/{{flightNumber}}",
+              "host": [
+                "{{flightBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                "number",
+                "{{flightNumber}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.4 Get All Flights (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{flightBaseUrl}}/api/flights",
+              "host": [
+                "{{flightBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.5 Admin Updates Flight AI202 (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{flightBaseUrl}}/api/flights/{{flightId}}",
+              "host": [
+                "{{flightBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                "{{flightId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"AI202\",\n  \"airline\": \"Air India\",\n  \"origin\": \"CJB\",\n  \"destination\": \"DEL\",\n  \"departureTime\": \"2026-09-20T11:15:00\",\n  \"arrivalTime\": \"2026-09-20T14:00:00\",\n  \"totalSeats\": 180,\n  \"availableSeats\": 180,\n  \"status\": \"SCHEDULED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Flight Tracking",
+      "item": [
+        {
+          "name": "4.1 Create Flight Tracking Record (ADMIN/STAFF)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightId\": 1,\n  \"flightNumber\": \"AI202\",\n  \"airline\": \"Air India\",\n  \"origin\": \"CJB\",\n  \"destination\": \"DEL\",\n  \"status\": \"SCHEDULED\",\n  \"gate\": \"G12\",\n  \"terminal\": \"T1\",\n  \"scheduledDepartureTime\": \"2026-09-20T10:30:00\",\n  \"scheduledArrivalTime\": \"2026-09-20T13:15:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"trackingId\", json.id); pm.environment.set(\"trackingId\", json.id); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Public: Get Flight Tracking by Flight Number (PUBLIC - NO JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/flight-number/AI202",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "flight-number",
+                "AI202"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.3 Public: Get Live Flight Location (Map Ready) (PUBLIC - NO JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/flight-number/AI202/location",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "flight-number",
+                "AI202",
+                "location"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.4 Public: Get Active Flights (PUBLIC - NO JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/active",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "active"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.5 Public: Get Flight History (PUBLIC - NO JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/1/history",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "1",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.6 Admin Updates Status to IN_AIR (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/status",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_AIR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4.7 Admin Updates Live Airborne Coordinates (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/location",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 12.9716,\n  \"longitude\": 77.5946,\n  \"altitude\": 32000,\n  \"speed\": 840,\n  \"heading\": 125\n}"
+            }
+          }
+        },
+        {
+          "name": "4.8 Trigger 5-Minute Airborne Scheduled Cycle (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/sync-now",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "sync-now"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.9 Admin Simulates Flight Delay (Delayed Email Event) (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/delay",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "delay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delayMinutes\": 45,\n  \"reason\": \"Adverse weather conditions\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4.10 Admin Changes Boarding Gate (Gate Change Email Event) (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/gate",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "gate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gate\": \"G18\",\n  \"terminal\": \"T1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4.11 Admin Marks Flight Departed (Departure Email Event) (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/depart",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "depart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.12 Admin Marks Flight Landed (Arrival Email Event) (STAFF)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/land",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "land"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.13 Negative: Anonymous User Attempts Tracking Modification (401/403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{trackingBaseUrl}}/api/flight-tracking/{{trackingId}}/status",
+              "host": [
+                "{{trackingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flight-tracking",
+                "{{trackingId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Seats",
+      "item": [
+        {
+          "name": "5.1 Admin Batch Creates Seats (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{seatBaseUrl}}/api/seats/batch",
+              "host": [
+                "{{seatBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seats",
+                "batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightId\": 1,\n  \"rows\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "5.2 Get Available Seats for Flight (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{seatBaseUrl}}/api/seats/flight/{{flightId}}/available",
+              "host": [
+                "{{seatBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seats",
+                "flight",
+                "{{flightId}}",
+                "available"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.length > 0 && json[0].id) { pm.collectionVariables.set(\"seatId\", json[0].id); pm.environment.set(\"seatId\", json[0].id); }",
+                  "pm.test(\"Status 200 OK\", function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.3 Customer Holds Seat 1A (CUSTOMER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{seatBaseUrl}}/api/seats/{{seatId}}/hold",
+              "host": [
+                "{{seatBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seats",
+                "{{seatId}}",
+                "hold"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Fares",
+      "item": [
+        {
+          "name": "6.1 Admin Creates Fare Rule (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{fareBaseUrl}}/api/fares",
+              "host": [
+                "{{fareBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightId\": 1,\n  \"baseFare\": 4500.0,\n  \"tax\": 810.0,\n  \"discount\": 310.0,\n  \"currency\": \"INR\",\n  \"seatClass\": \"ECONOMY\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"fareId\", json.id); pm.environment.set(\"fareId\", json.id); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 Get Fares for Flight (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fareBaseUrl}}/api/fares/flight/{{flightId}}",
+              "host": [
+                "{{fareBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "fares",
+                "flight",
+                "{{flightId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Booking",
+      "item": [
+        {
+          "name": "7.1 Customer Creates Booking (CUSTOMER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingBaseUrl}}/api/bookings",
+              "host": [
+                "{{bookingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"flightId\": 1,\n  \"passengerName\": \"John Customer\",\n  \"passengerEmail\": \"customer@example.com\",\n  \"passengerPhone\": \"+919876543210\",\n  \"passengerDateOfBirth\": \"1995-05-20\",\n  \"passengerGender\": \"MALE\",\n  \"seatNumber\": \"1A\",\n  \"fareAmount\": 5000.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"bookingId\", json.id); pm.environment.set(\"bookingId\", json.id); }",
+                  "if (json.bookingReference) { pm.collectionVariables.set(\"bookingReference\", json.bookingReference); pm.environment.set(\"bookingReference\", json.bookingReference); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.2 Get Booking by ID (AUTHENTICATED)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingBaseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{bookingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.3 Get Active Bookings for Flight (STAFF/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingBaseUrl}}/api/bookings/flight/1/active",
+              "host": [
+                "{{bookingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "flight",
+                "1",
+                "active"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.4 Confirm Booking (PATCH) (AUTHENTICATED)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingBaseUrl}}/api/bookings/{{bookingId}}/confirm",
+              "host": [
+                "{{bookingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}",
+                "confirm"
+              ],
+              "query": [
+                {
+                  "key": "paymentId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.5 Customer Cancels Ticket (Tiered Refund Triggered)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "CUSTOMER"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingBaseUrl}}/api/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{bookingBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Payment",
+      "item": [
+        {
+          "name": "8.1 Create Payment Record (AUTHENTICATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/payments",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": 1,\n  \"userId\": 1,\n  \"amount\": 5000.0,\n  \"currency\": \"INR\",\n  \"paymentMethod\": \"CARD\",\n  \"cardNumber\": \"4111111111111234\",\n  \"cardHolderName\": \"John Customer\",\n  \"expiryDate\": \"12/28\",\n  \"cvv\": \"123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"paymentId\", json.id); pm.environment.set(\"paymentId\", json.id); }",
+                  "if (json.paymentReference) { pm.collectionVariables.set(\"paymentReference\", json.paymentReference); pm.environment.set(\"paymentReference\", json.paymentReference); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.2 Process Payment (SUCCESS) (AUTHENTICATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/payments/{{paymentId}}/process",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentId}}",
+                "process"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SUCCESS"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN_889900\",\n  \"paymentRemarks\": \"Success\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8.3 Process Refund (AUTHENTICATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/payments/{{paymentId}}/refund",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentId}}",
+                "refund"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Invoice",
+      "item": [
+        {
+          "name": "9.1 Generate Electronic Tax Invoice (AUTHENTICATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{invoiceBaseUrl}}/api/invoices",
+              "host": [
+                "{{invoiceBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": 1,\n  \"paymentId\": 1,\n  \"userId\": 1,\n  \"passengerName\": \"John Customer\",\n  \"amount\": 4500.0,\n  \"tax\": 500.0,\n  \"totalAmount\": 5000.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set(\"invoiceId\", json.id); pm.environment.set(\"invoiceId\", json.id); }",
+                  "pm.test(\"Status 201 Created\", function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "9.2 Get Invoice by ID (AUTHENTICATED)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{invoiceBaseUrl}}/api/invoices/{{invoiceId}}",
+              "host": [
+                "{{invoiceBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices",
+                "{{invoiceId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Notifications",
+      "item": [
+        {
+          "name": "10.1 Dispatch Manual Notification (AUTHENTICATED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationBaseUrl}}/api/notifications",
+              "host": [
+                "{{notificationBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"bookingId\": 1,\n  \"notificationType\": \"EMAIL\",\n  \"recipient\": \"customer@example.com\",\n  \"subject\": \"Manual Alert\",\n  \"message\": \"Your flight details have been recorded.\",\n  \"status\": \"SENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "10.2 Get User Notifications (AUTHENTICATED)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationBaseUrl}}/api/notifications/user/{{userId}}",
+              "host": [
+                "{{notificationBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Admin",
+      "item": [
+        {
+          "name": "11.1 Admin Lists All Users (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/users",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.2 Admin Updates User Role (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authBaseUrl}}/api/auth/users/{{userId}}/role",
+              "host": [
+                "{{authBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users",
+                "{{userId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"CUSTOMER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "11.3 Admin Views Flight Manifest Check-ins (AIRPORT_ADMIN/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinBaseUrl}}/api/checkins/flight/AI202",
+              "host": [
+                "{{checkinBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkins",
+                "flight",
+                "AI202"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

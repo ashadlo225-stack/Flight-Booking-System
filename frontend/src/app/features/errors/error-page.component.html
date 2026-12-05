@@ -1,0 +1,58 @@
+<div class="min-h-[calc(100vh-64px)] w-full flex items-center justify-center px-5 py-14 bg-[#F4F7FB]">
+  <div class="w-full max-w-2xl">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-[0_20px_60px_-30px_rgba(15,35,75,0.35)] overflow-hidden">
+      <!-- Boarding-pass style header -->
+      <div class="bg-gradient-to-r from-[#0B1F3A] via-[#12305A] to-[#1D4ED8] px-7 py-6 text-white flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.18 9 2 3.5l2.5-1L12 6l5.5-4.5L21 2.5 15.5 9 19 14l-2 2-5-4-4.5 4.5-1.5-2L10.18 9Z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-[0.28em] text-blue-200">SkyWings</p>
+            <p class="text-sm font-black tracking-wide">Flight Operations Notice</p>
+          </div>
+        </div>
+        <span class="text-5xl font-black tabular-nums text-white/90">{{ copy.code }}</span>
+      </div>
+
+      <div class="px-7 sm:px-10 py-9">
+        <p class="text-[11px] font-black uppercase tracking-[0.24em] text-blue-600 mb-3">{{ copy.eyebrow }}</p>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">{{ copy.title }}</h1>
+        <p class="text-sm sm:text-[15px] text-slate-500 font-medium leading-relaxed mt-4">{{ copy.message }}</p>
+
+        <!-- Dashed divider to echo a boarding pass -->
+        <div class="relative my-8">
+          <div class="border-t-2 border-dashed border-slate-200"></div>
+          <span class="absolute -left-12 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F4F7FB]"></span>
+          <span class="absolute -right-12 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F4F7FB]"></span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button (click)="goHome()"
+                  class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-blue-600/20 transition-all">
+            Go Home
+          </button>
+          <button (click)="goToSearch()"
+                  class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider transition-all">
+            Back to Search
+          </button>
+          <button (click)="tryAgain()"
+                  class="px-5 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-black uppercase tracking-wider transition-all">
+            Try Again
+          </button>
+          <button (click)="goBack()"
+                  class="px-5 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-black uppercase tracking-wider transition-all">
+            Go Back
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 font-semibold mt-8">
+          Reference: <span class="font-mono text-slate-500">SW-ERR-{{ copy.code }}</span> · Need help? Visit
+          <a routerLink="/support" class="text-blue-600 hover:underline">SkyWings Support</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

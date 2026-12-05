@@ -1,0 +1,49 @@
+SKYWINGS FLIGHT BOOKING SYSTEM - UPGRADE REPORT
+Project: D:\Files\Skywing\Flight-Booking-Merged
+Backup of the original (source only): D:\Files\Skywing\Flight-Booking-Merged-BACKUP
+
+RESULT
+- Backend: all 15 modules build, 302 unit tests pass, 0 failures, 0 compiler warnings.
+- Frontend: Angular production build has 0 errors and 0 warnings, 35 of 35 tests pass.
+- npm audit: 0 vulnerabilities (was 9: 4 high, 5 moderate).
+
+WHAT WAS FIXED / UPGRADED
+1. Build error: flight-service failed to compile (the x character in SeatLayoutValidator.java).
+   Fixed with UTF-8 source encoding in the root pom.xml.
+2. Spring Boot 3.3.4 -> 3.5.16
+3. Spring Cloud 2023.0.3 -> 2025.0.3
+4. jjwt 0.11.5 -> 0.12.7, with the JWT code migrated to the new API in
+   api-gateway, auth-service, checkin-service and notification-service.
+5. Deprecated RestTemplateBuilder timeout calls replaced (flight-service, payment-service).
+6. Maven wrapper added (mvnw, mvnw.cmd, .mvn). Maven no longer needs to be installed.
+7. Angular 17 -> 20.3, TypeScript 5.4 -> 5.8.
+   Removed 4 unused imports and silenced the qrcode and CSS budget warnings.
+8. Secrets moved out of source:
+   - DB password, JWT secret, admin seed password and Gmail app passwords are now
+     ${ENV_VAR} placeholders in every application.properties.
+   - The JWT secret default was removed from the 4 Java classes.
+   - New files: .env (real values, git-ignored), .env.example, run-with-env.ps1.
+   - docker-compose.yml reads .env, the obsolete version line was removed, and
+     healthchecks were added for MySQL and RabbitMQ.
+   - .gitignore now covers .env, node_modules, dist and .angular.
+9. README.md rewritten (it only described auth and check-in before).
+
+HOW TO RUN
+  1. Check .env has your values.
+  2. docker compose up -d
+  3. .\run-with-env.ps1 .\mvnw.cmd -pl eureka-server spring-boot:run   (repeat per service)
+  4. cd frontend ; npm install ; npm start
+
+NOT DONE / YOU SHOULD KNOW
+- The services were NOT started against real MySQL/RabbitMQ. Only unit tests and
+  builds were run, so runtime behaviour after the upgrades is unverified.
+  A service started without the .env values loaded will fail at startup.
+- REVOKE the two Gmail app passwords that were in the source. They were exposed
+  in plain text and are still present in the BACKUP folder and the old copies.
+- Spring Boot 4.x and Angular 21/22 were not applied. Boot 4 is a major migration.
+  Boot 3.5 open-source support ends around mid-2026, so plan Boot 4 next.
+- Known design gaps remain: payment is simulated, seat locking uses synchronized
+  (one instance only), the sql/ folder is corrupted, config-server is unused.
+- Hardcoded email addresses (admin seed, mail copy-to, Angular app) were left as is.
+- Only Flight-Booking-Merged was updated. Skywing\Flight-Booking-System and
+  Flight-Booking-System\Flight-Booking-System are unchanged.

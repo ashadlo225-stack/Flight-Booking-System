@@ -1,0 +1,259 @@
+<div class="profile-container">
+  <!-- Header -->
+  <div class="profile-header">
+    <h2 class="profile-title">Customer Profile & Passport</h2>
+    <p class="profile-subtitle">Manage your verified traveler details and passport for seamless international travel.</p>
+  </div>
+
+  <!-- Load error -->
+  <div *ngIf="loadError" class="card" style="border-color:#fecdd3;background:#fff1f2;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span style="font-size:13px;font-weight:700;color:#9f1239"><app-icon name="triangle-alert"></app-icon> {{ loadError }}</span>
+      <button type="button" class="btn btn-primary" (click)="ngOnInit()">Retry</button>
+    </div>
+  </div>
+
+  <div *ngIf="profileMissing && !loadError" class="card" style="border-color:#bfdbfe;background:#eff6ff;margin-bottom:16px">
+    <p style="font-size:13px;font-weight:700;color:#1e3a8a">
+      <app-icon name="hand"></app-icon> Your account does not have a profile yet. Fill in your details and press Save — the profile will be created.
+    </p>
+  </div>
+
+  <div class="profile-grid">
+    <!-- Main Profile Card -->
+    <div class="card profile-form-card">
+      <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="profile-form" novalidate>
+
+        <!-- User Info Badge -->
+        <div class="user-info-badge">
+          <div class="avatar-circle">
+            {{ getInitials() }}
+          </div>
+          <div class="user-meta">
+            <h3 class="user-fullname">{{ profileForm.get('fullName')?.value || 'Traveler' }}</h3>
+            <p class="user-email">{{ profileForm.get('email')?.value || 'Registered User' }}</p>
+            <p class="frequent-flyer" *ngIf="profile?.frequentFlyerNumber">
+              Frequent Flyer ID: <span class="ff-code">{{ profile?.frequentFlyerNumber }}</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Personal Info Section -->
+        <div class="form-section">
+          <h4 class="section-title">Personal Contact Details</h4>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="fullName">Full Name <span class="req">*</span></label>
+              <input id="fullName" type="text" formControlName="fullName" class="input-control" placeholder="Your full name" autocomplete="name" />
+              <div *ngIf="hasError('fullName')" class="field-error">
+                <span *ngIf="hasError('fullName','required')">Full name is required.</span>
+                <span *ngIf="hasError('fullName','minlength')">Full name must be at least 2 characters.</span>
+                <span *ngIf="hasError('fullName','maxlength')">Full name is too long (max 120 characters).</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address <span class="req">*</span></label>
+              <input id="email" type="email" formControlName="email" class="input-control" placeholder="you@example.com" autocomplete="email" />
+              <div *ngIf="hasError('email')" class="field-error">
+                <span *ngIf="hasError('email','required')">Email address is required.</span>
+                <span *ngIf="hasError('email','email')">Enter a valid email address.</span>
+                <span *ngIf="hasError('email','duplicate')">This email is already used by another account.</span>
+              </div>
+              <div class="field-hint">Used for booking confirmations. Your login email is unchanged.</div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="phoneNumber">Phone Number</label>
+              <input id="phoneNumber" type="tel" formControlName="phoneNumber" class="input-control" placeholder="+91 98765 43210" autocomplete="tel" />
+              <div *ngIf="hasError('phoneNumber')" class="field-error">
+                <span *ngIf="hasError('phoneNumber','pattern')">Enter a valid phone number (7–20 digits; +, spaces, dashes and brackets allowed).</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="address">Address</label>
+              <input id="address" type="text" formControlName="address" class="input-control" placeholder="Street, building, area" autocomplete="street-address" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="city">City</label>
+              <input id="city" type="text" formControlName="city" class="input-control" placeholder="e.g. New York" autocomplete="address-level2" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="country">Country</label>
+              <input id="country" type="text" formControlName="country" class="input-control" placeholder="e.g. United States" autocomplete="country-name" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Details -->
+        <div class="form-section">
+          <h4 class="section-title">Personal Details</h4>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dateOfBirth">Date of Birth</label>
+              <input id="dateOfBirth" type="date" formControlName="dateOfBirth" class="input-control" [attr.max]="today" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="gender">Gender</label>
+              <select id="gender" formControlName="gender" class="input-control">
+                <option value="">Select</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="form-section">
+          <h4 class="section-title">Emergency Contact</h4>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="emergencyContactName">Contact Name</label>
+              <input id="emergencyContactName" type="text" formControlName="emergencyContactName" class="input-control" placeholder="Full name" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="emergencyContactPhone">Contact Phone</label>
+              <input id="emergencyContactPhone" type="tel" formControlName="emergencyContactPhone" class="input-control" placeholder="+91 98765 43210" />
+              <div *ngIf="hasError('emergencyContactPhone','pattern')" class="field-error">
+                Enter a valid phone number (7–20 digits).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Travel Preferences -->
+        <div class="form-section">
+          <h4 class="section-title">Travel Preferences</h4>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="preferredSeatType">Preferred Seat</label>
+              <select id="preferredSeatType" formControlName="preferredSeatType" class="input-control">
+                <option value="">No preference</option>
+                <option value="Window">Window</option>
+                <option value="Aisle">Aisle</option>
+                <option value="Middle">Middle</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="preferredMeal">Meal Preference</label>
+              <select id="preferredMeal" formControlName="preferredMeal" class="input-control">
+                <option value="">No preference</option>
+                <option value="Standard">Standard</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Non-Vegetarian">Non-Vegetarian</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passport Information Section -->
+        <div class="form-section">
+          <div class="section-header-row">
+            <h4 class="section-title">
+              <span class="passport-icon"><app-icon name="stamp"></app-icon></span> Passport Information
+            </h4>
+            <span class="badge badge-success">Optional · needed for international flights</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="passportNumber">Passport Number</label>
+              <input id="passportNumber" type="text" formControlName="passportNumber" class="input-control font-mono" placeholder="A12345678" />
+              <div *ngIf="hasError('passportNumber')" class="field-error">
+                <span *ngIf="hasError('passportNumber','pattern')">Use 5–20 letters, digits or dashes.</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="passportExpiryDate">Expiry Date</label>
+              <input id="passportExpiryDate" type="date" formControlName="passportExpiryDate" class="input-control" [attr.min]="today" />
+              <div *ngIf="hasError('passportExpiryDate')" class="field-error">
+                <span *ngIf="hasError('passportExpiryDate','notFuture')">Passport expiry must be a future date.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="passportIssuingCountry">Issuing Country</label>
+              <input id="passportIssuingCountry" type="text" formControlName="passportIssuingCountry" class="input-control" placeholder="e.g. India" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="nationality">Nationality</label>
+              <input id="nationality" type="text" formControlName="nationality" class="input-control" placeholder="e.g. Indian" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Save error -->
+        <div *ngIf="saveError" class="field-error" style="display:block;padding:10px 12px;border:1px solid #fecdd3;background:#fff1f2;border-radius:10px;margin-bottom:12px">
+          <app-icon name="triangle-alert"></app-icon> {{ saveError }}
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="submit" [disabled]="isSaving || isLoading" class="btn btn-primary">
+            <span *ngIf="!isSaving">Save Profile & Passport</span>
+            <span *ngIf="isSaving">Saving...</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Preferences Sidebar -->
+    <div class="profile-sidebar">
+      <div class="card preferences-card">
+        <h3 class="card-title">Travel Preferences</h3>
+
+        <div class="pref-list">
+          <div class="pref-item">
+            <span class="pref-label">Preferred Seat</span>
+            <span class="pref-value">{{ profile?.preferredSeatType || 'Not set' }}</span>
+          </div>
+
+          <div class="pref-item">
+            <span class="pref-label">Meal Preference</span>
+            <span class="pref-value">{{ profile?.preferredMeal || 'Not set' }}</span>
+          </div>
+
+          <div class="pref-item">
+            <span class="pref-label">Emergency Contact</span>
+            <span class="pref-value" *ngIf="profile?.emergencyContactName">
+              {{ profile?.emergencyContactName }} ({{ profile?.emergencyContactPhone }})
+            </span>
+            <span class="pref-value text-slate-400" *ngIf="!profile?.emergencyContactName">
+              Not configured
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card security-card">
+        <h3 class="card-title">Account Security</h3>
+        <p class="security-desc">Your account is secured with JWT tokens and role-based permissions.</p>
+        <div class="role-badge">
+          Role: <strong class="role-highlight">{{ currentUser?.role || 'CUSTOMER' }}</strong>
+        </div>
+        <p class="security-desc" style="margin-top:8px">
+          Your user ID, role and permissions are managed by the airline and cannot be edited here.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
